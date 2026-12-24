@@ -1,0 +1,7 @@
+# earlier versions, kept on the laptop only
+/original-backup/
+/*.pptx
+!/*(cyberpunk).pptx
+~$*
+.claude/
+__pycache__/
