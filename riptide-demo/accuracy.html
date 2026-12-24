@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIPTIDE accuracy test</title>
+<style>
+body{background:#06141B;color:#EAF6F2;font:15px/1.5 Inter,'Segoe UI',Arial,sans-serif;max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font:800 34px Syne,'Arial Black',Arial,sans-serif;margin:0 0 6px}a{color:#3FF0D2}p{color:#A9C7C9}
+button{font:600 14px inherit;background:#FF6B35;color:#06141B;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;margin:18px 0}td,th{border-bottom:1px solid #1E4250;padding:9px 8px;text-align:left}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}th{color:#3FF0D2;font-weight:600}
+</style></head><body>
+<h1>Does the detector work?</h1>
+<p>Generates beaches with a known answer, films them, and gives the detector <b>only the pixels</b>. Half have a rip. The rest don't, and half of those have a decoy: dark, wave-free water that looks like a rip but isn't moving out to sea. Each clip is 8 seconds with sensor noise, brightness flicker and camera shake. The “looks dark” column is a simple rule that picks unusually dark water, for comparison.</p>
+<p><b>These are simulated beaches.</b> The scores show the method works in principle. They do not predict accuracy on real footage. <a href="index.html">Back to the console</a></p>
+<label><input type="checkbox" id="harsh"> Harsh camera: heavy noise, strong shake</label><br><br><button id="go">Run the test (2–4 minutes)</button> <span id="st"></span><div id="out"></div>
+<script src="vision.js"></script><script src="sim.js"></script>
+<script>
+const {seeded,shoreY,clamp}=BEACH,W=320,H=200;
+const cv=Object.assign(document.createElement('canvas'),{width:W,height:H}),cx=cv.getContext('2d',{willReadFrequently:true});
+function runScene(seed,harsh){
+  const r=seeded(seed*7919+13),kind=seed%4; // 0,1 rip | 2 plain | 3 decoy
+  let cond; do cond={swell:.6+r()*2.2,tide:r(),wind:r()*35,onshore:r()>.3}; while(kind<2&&BEACH.ripStrength(cond)<.36);
+  const w=new World({rng:r,cond,noRip:kind>1,ripX:110+r()*740,decoys:kind===3?[110+r()*740]:[]});
+  const noise=harsh?14+r()*16:2+r()*8,shake=harsh?2+r()*4:r()*1.2,flick=r()*8*(harsh?2:1);
+  const eng=new RipVision({water:(x,y)=>y>38&&y*3<shoreY(x*3)-6}),g=new Float32Array(W*H),mean=new Float32Array(W);
+  let t=null,hitX=null,frames=0;
+  for(let f=0;f<80;f++){
+    for(let i=0;i<6;i++)w.step(1);
+    cx.setTransform(1/3,0,0,1/3,(r()-.5)*shake,(r()-.5)*shake); w.draw(cx);
+    toGray(cx.getImageData(0,0,W,H),g);
+    const b=Math.sin(f/9)*flick; for(let i=0;i<g.length;i++)g[i]+=b+(r()+r()+r()-1.5)*noise*1.15;
+    for(let y=95;y<148;y++)for(let x=0;x<W;x++)mean[x]+=g[y*W+x]; frames++;
+    const d=eng.push(g); if(d&&t===null){t=(f+1)*.1;hitX=d.cx*3}
+  }
+  // "looks dark" rule: a 20px-wide band clearly darker than the typical column
+  const m=[...mean].map(v=>v/frames/53),band=[];for(let x=10;x<W-10;x++){let s=0;for(let i=-9;i<=9;i++)s+=m[x+i];band.push(s/19)}
+  const med=[...band].sort((a,b)=>a-b)[band.length>>1],mn=Math.min(...band),dx=(band.indexOf(mn)+10)*3,dark=med-mn>4;
+  const ok=x=>Math.abs(x-w.ripX)<60;
+  return{seed,kind,S:+w.S.toFixed(2),t,flow:t!==null,right:t!==null&&ok(hitX),dark,darkRight:dark&&ok(dx),ms:eng.ms}
+}
+async function run(from,to,cb,harsh){const R=[];for(let s=from;s<to;s++){R.push(runScene(s,harsh));if(cb)cb(s-from+1);await new Promise(r=>setTimeout(r))}return R}
+function summary(R){
+  const rip=R.filter(r=>r.kind<2),pl=R.filter(r=>r.kind===2),de=R.filter(r=>r.kind===3),c=(a,f)=>a.filter(f).length,ts=rip.filter(r=>r.right).map(r=>r.t).sort((a,b)=>a-b);
+  return{rips:rip.length,found:c(rip,r=>r.right),darkFound:c(rip,r=>r.darkRight),plain:pl.length,plainFA:c(pl,r=>r.flow),darkPlainFA:c(pl,r=>r.dark),decoy:de.length,decoyFA:c(de,r=>r.flow),darkDecoyFA:c(de,r=>r.dark),medianT:ts[ts.length>>1],missed:rip.filter(r=>!r.right).map(r=>[r.seed,r.S,r.flow]),fa:R.filter(r=>r.kind>1&&r.flow).map(r=>r.seed),ms:+(R.reduce((a,r)=>a+r.ms,0)/R.length).toFixed(1)}}
+document.getElementById('go').onclick=async e=>{
+  e.target.disabled=true;const st=document.getElementById('st'),R=await run(0,120,n=>st.textContent=`Clip ${n} of 120`,document.getElementById('harsh').checked),s=summary(R);e.target.disabled=false;st.textContent='Done';
+  document.getElementById('out').innerHTML=`<table><tr><th>Result</th><th>RIPTIDE (motion)</th><th>“Looks dark” rule</th></tr>
+  <tr><td>Rips found in the right place</td><td>${s.found} of ${s.rips}</td><td>${s.darkFound} of ${s.rips}</td></tr>
+  <tr><td>False alarms, ordinary water</td><td>${s.plainFA} of ${s.plain}</td><td>${s.darkPlainFA} of ${s.plain}</td></tr>
+  <tr><td>False alarms, decoy water</td><td>${s.decoyFA} of ${s.decoy}</td><td>${s.darkDecoyFA} of ${s.decoy}</td></tr>
+  <tr><td>Typical time to detect (median)</td><td>${s.medianT?s.medianT.toFixed(1)+' s':'–'}</td><td>–</td></tr>
+  <tr><td>Processing per frame on this computer</td><td>${s.ms} ms</td><td>–</td></tr></table>`;
+};
+</script></body></html>
