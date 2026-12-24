@@ -25,7 +25,7 @@ body { font-family: var(--text); font-size: 15px; line-height: 1.45; }
 .wrap { max-width: 1440px; margin: 0 auto; padding-block: 20px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.brand h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 4vw, 46px); letter-spacing: -1px; margin: 0; line-height: 1; text-shadow: 0 0 32px rgba(63, 240, 210, .35); }
+.brand h2 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 4vw, 46px); letter-spacing: -1px; margin: 0; line-height: 1; text-shadow: 0 0 32px rgba(63, 240, 210, .35); }
 .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 2px; color: var(--glow); text-transform: uppercase; }
 .live { font-family: var(--mono); font-size: 12px; letter-spacing: 2px; color: var(--sun); display: flex; align-items: center; gap: 8px; }
 .live i { width: 9px; height: 9px; border-radius: 50%; background: var(--sun); animation: blink 1.6s infinite; }
@@ -108,8 +108,8 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text
 /* ---- cyberpunk skin ---- */
 body { background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 4px), linear-gradient(rgba(252,238,10,.035) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, rgba(252,238,10,.035) 1px, transparent 1px) 0 0 / 48px 48px, var(--abyss); }
 body::before { content: ''; display: block; height: 10px; background: repeating-linear-gradient(135deg, var(--sun) 0 14px, #08080D 14px 28px); }
-.brand h1 { position: relative; color: var(--sun); text-shadow: 3px 0 0 rgba(255, 35, 71, .85), -3px 0 0 rgba(0, 240, 255, .75); }
-.brand h1::after { content: 'RIPTIDE' / ''; position: absolute; inset: 0; color: var(--sun); text-shadow: none; animation: glitch 6s infinite steps(1); }
+.brand h2 { position: relative; color: var(--sun); text-shadow: 3px 0 0 rgba(255, 35, 71, .85), -3px 0 0 rgba(0, 240, 255, .75); }
+.brand h2::after { content: 'RIPTIDE' / ''; position: absolute; inset: 0; color: var(--sun); text-shadow: none; animation: glitch 6s infinite steps(1); }
 @keyframes glitch { 0%, 91%, 100% { clip-path: inset(0); transform: none; } 92% { clip-path: inset(15% 0 55% 0); transform: translateX(-7px); } 94% { clip-path: inset(60% 0 12% 0); transform: translateX(8px); } 96% { clip-path: inset(38% 0 40% 0); transform: translateX(-4px); } }
 .eyebrow { background: var(--sun); color: #08080D; font-weight: 700; padding: 3px 14px 3px 8px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
 .live { color: var(--bad); } .live i { background: var(--bad); border-radius: 0; }
@@ -132,13 +132,59 @@ input[type=range] { accent-color: var(--sun); } select { border-radius: 0; borde
 .bubble.alarm { background: #3D0612; box-shadow: inset 0 0 0 1px var(--bad); }
 .fc button { clip-path: none; border-radius: 0; padding: 0; } .fc button:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
 .log { scrollbar-color: #6B6715 var(--deep); }
-@media (prefers-reduced-motion: reduce) { .brand h1::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .brand h2::after { animation: none; } }
+
+/* ---- opening scene and effects ---- */
+html { scroll-padding-top: 8px; }
+.hero { position: relative; height: calc(100svh - 58px); min-height: 520px; overflow: hidden; display: flex; align-items: center; }
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; } .hero.nogl #sky { display: none; } .hero.nogl { background: linear-gradient(#0a0618, #2b0a3a 55%, #0a1240 56%, #08080D); }
+.heroIn { position: relative; padding: 0 clamp(20px, 6vw, 110px); max-width: 900px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.heroIn p { margin: 0; text-shadow: 0 0 14px #08080D, 0 0 4px #08080D; } .heroIn .big { font-size: clamp(22px, 3vw, 38px); font-weight: 600; } .heroIn .big b { color: var(--sun); } .heroIn .sub { font-size: clamp(16px, 1.5vw, 20px); max-width: 520px; }
+.heroIn button { font-size: 16px; padding: 14px 26px 14px 20px; }
+.mega { position: relative; margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(54px, 8.6vw, 150px); line-height: .92; letter-spacing: -.03em; color: var(--sun); text-shadow: .035em 0 0 rgba(255,35,71,.9), -.035em 0 0 rgba(0,240,255,.85), 0 0 .5em rgba(252,238,10,.35); }
+.mega::after { content: 'RIPTIDE' / ''; position: absolute; inset: 0; color: var(--sun); text-shadow: -.05em 0 0 var(--glow), .05em 0 0 var(--bad); clip-path: inset(100% 0 0 0); }
+.fx .mega::after { animation: slice 5s infinite steps(1); }
+@keyframes slice { 0%, 86%, 100% { clip-path: inset(100% 0 0 0); } 88% { clip-path: inset(18% 0 60% 0); transform: translateX(-.09em); } 91% { clip-path: inset(62% 0 16% 0); transform: translateX(.1em); } 94% { clip-path: inset(40% 0 44% 0); transform: translateX(-.05em); } }
+.fx .heroIn > * { animation: boot .7s both cubic-bezier(.2,.9,.2,1); } .heroIn > :nth-child(2) { animation-delay: .12s !important; } .heroIn > :nth-child(3) { animation-delay: .3s !important; } .heroIn > :nth-child(4) { animation-delay: .42s !important; } .heroIn > :nth-child(5) { animation-delay: .55s !important; }
+@keyframes boot { from { transform: translateX(-46px) skewX(-14deg); } }
+.ticker { overflow: hidden; background: var(--sun); color: #08080D; border-block: 2px solid #08080D; } .ticker .run { display: flex; width: max-content; } .ticker p { margin: 0; padding: 10px 0; font: 700 14px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; white-space: pre; } .ticker i { font-style: normal; color: #B3001E; padding: 0 14px; }
+.fx .ticker .run { animation: run 38s linear infinite; } .ticker:hover .run { animation-play-state: paused; } @keyframes run { to { transform: translateX(-50%); } }
+.steps { max-width: 1440px; margin: 0 auto; padding: 26px 16px 6px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.step { position: relative; display: flex; gap: 16px; align-items: center; padding: 14px 18px; background: var(--deep); border: 1px solid var(--line); } .step svg { width: 120px; flex: none; fill: none; stroke-width: 2.4; } .step h2 { margin: 0; font: 800 20px var(--display); color: var(--sun); } .step p { margin: 4px 0 0; color: var(--mist); }
+.step .w { stroke: #2F7DFF; } .step .hole { fill: #12121A; stroke: none; } .step .up { stroke: var(--sun); } .step .box { stroke: var(--sun); fill: rgba(252,238,10,.12); } .step .path { stroke: var(--warn); stroke-dasharray: 6 5; } .step .dot { fill: var(--foam); } .step .lock { stroke: var(--glow); } .step .pole { stroke: #8A8418; stroke-width: 4; } .step .lamp { fill: var(--bad); } .step .ping { stroke: var(--bad); transform-origin: 60px 18px; opacity: 0; }
+.fx .step .up { animation: up 1.1s linear infinite; } @keyframes up { from { transform: translateY(8px); } to { transform: translateY(-8px); } } .fx .step .path { animation: dash 1s linear infinite; } @keyframes dash { to { stroke-dashoffset: -11; } } .fx .step .ping { animation: ping 2s ease-out infinite; } .fx .step .ping.b { animation-delay: 1s; } @keyframes ping { from { transform: scale(.7); opacity: .9; } to { transform: scale(4.4); opacity: 0; } }
+.box { position: relative; } #post { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cam:fullscreen { display: flex; align-items: center; justify-content: center; border: 0; background: #050509; } .cam:fullscreen .box { width: min(100vw, 160vh); }
+.box.hit { animation: hit .45s; } @keyframes hit { 15% { transform: translate(-7px, 4px); } 35% { transform: translate(6px, -4px); } 55% { transform: translate(-4px, -2px); } 75% { transform: translate(3px, 2px); } }
+.abar { position: absolute; left: 50%; top: 11%; transform: translateX(-50%) scaleX(0); opacity: 0; width: max-content; max-width: 94%; padding: 8px 26px; font: 700 clamp(12px, 1.7vw, 21px) var(--mono); letter-spacing: 1px; color: #08080D; background: var(--sun); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); transition: transform .22s cubic-bezier(.2,1.4,.4,1), opacity .22s; pointer-events: none; text-align: center; }
+.abar.go { transform: translateX(-50%); opacity: 1; } .abar.o { background: var(--warn); } .abar.r { background: var(--bad); } .abar.g { background: var(--ok); }
+.card, .stat, .step { position: relative; } .card::after, .stat::after, .step::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(252,238,10,.13), transparent 70%); } .fx :is(.card, .stat, .step):hover::after { opacity: 1; }
+.fx .rise { transform: translateY(26px); } .fx .rise.in { transform: none; transition: transform .6s var(--d) cubic-bezier(.2,.9,.2,1); }
+.stat b.pop { animation: pop .5s; transform-origin: left; } @keyframes pop { 0% { transform: scale(1.5); color: #fff; text-shadow: 4px 0 var(--bad), -4px 0 var(--glow); } }
+.fx button.primary { background: linear-gradient(105deg, var(--sun) 42%, #fff 50%, var(--sun) 58%) 100% 0 / 260% 100%; animation: shine 4.5s infinite; } @keyframes shine { 0%, 65% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 640px) { .hero { align-items: flex-end; padding-bottom: 60px; } .mega { font-size: 12.6vw; } .heroIn { width: 100%; } .heroIn .eyebrow { font-size: 10px; letter-spacing: .5px; } .steps { padding-bottom: 22px; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<section class="hero" id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="heroIn">
+    <span class="eyebrow">Goa Buildathon ’27 · Team The Paradise</span>
+    <h1 class="mega">RIPTIDE</h1>
+    <p class="big">The sea looks calm. <b>It isn’t.</b></p>
+    <p class="sub">A camera that sees rip currents, predicts who is about to swim into one, and warns them first.</p>
+    <div class="controls"><button id="hEnter" class="primary">Enter the console</button><button id="hDemo">▶ Watch the 45-second demo</button></div>
+  </div>
+</section>
+<div class="ticker"><div class="run"><p>639 people rescued on Goa’s beaches in 2024 <i>//</i> 164 at Calangute alone <i>//</i> 119 of 120 simulated rips found <i>//</i> 0 false alarms in 120 clips <i>//</i> Alerts in 5 languages <i>//</i></p><p aria-hidden="true">639 people rescued on Goa’s beaches in 2024 <i>//</i> 164 at Calangute alone <i>//</i> 119 of 120 simulated rips found <i>//</i> 0 false alarms in 120 clips <i>//</i> Alerts in 5 languages <i>//</i></p></div></div>
+<section class="steps" aria-label="How it works">
+  <div class="step"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="w" d="M0 16q15-8 30 0t30 0 30 0 30 0M0 34q15-8 30 0t30 0 30 0 30 0M0 52q15-8 30 0t30 0 30 0 30 0"/><rect x="48" y="4" width="24" height="54" class="hole"/><path class="up" d="M52 54l8-8 8 8M52 38l8-8 8 8M52 22l8-8 8 8"/></svg><div><h2>1 // See</h2><p>Measures which way every patch of water is moving.</p></div></div>
+  <div class="step"><svg viewBox="0 0 120 60" aria-hidden="true"><rect x="78" y="6" width="28" height="48" class="box"/><path class="path" d="M18 44Q46 46 90 30"/><circle cx="18" cy="44" r="5" class="dot"/><rect x="9" y="35" width="18" height="18" class="lock"/></svg><div><h2>2 // Predict</h2><p>Projects each swimmer’s path into the next few seconds.</p></div></div>
+  <div class="step"><svg viewBox="0 0 120 60" aria-hidden="true"><path class="pole" d="M60 58V24"/><circle cx="60" cy="18" r="6" class="lamp"/><circle cx="60" cy="18" r="8" class="ping"/><circle cx="60" cy="18" r="8" class="ping b"/></svg><div><h2>3 // Warn</h2><p>Turns the pole red and alerts phones before they get there.</p></div></div>
+</section>
+<div class="wrap" id="console">
   <header>
-    <div class="brand"><h1>RIPTIDE</h1><span class="eyebrow">Live console · Team The Paradise · Goa Buildathon ’27</span></div>
+    <div class="brand"><h2>RIPTIDE</h2><span class="eyebrow">Live console · Team The Paradise · Goa Buildathon ’27</span></div>
     <div class="live"><i></i><span id="clock"></span></div>
   </header>
   <section class="stats" aria-label="Session totals (simulated)">
@@ -151,10 +197,10 @@ input[type=range] { accent-color: var(--sun); } select { border-radius: 0; borde
   <div class="main">
     <section class="feed" aria-label="Camera feed">
       <div class="controls"><button id="bTour" class="primary">▶ Run the 45-second demo</button><button id="bGame">Spot the rip game</button><button id="bFile">Try your own video</button><button id="bCam">Use a camera</button><input id="fVid" type="file" accept="video/*" hidden></div>
-      <div class="cam"><canvas id="cam" width="960" height="600" aria-label="Simulated beach camera with an overlay showing measured water movement and tracked swimmers"></canvas><p class="cap" id="cap" aria-live="polite" hidden></p></div>
+      <div class="cam" id="screen"><div class="box" id="box"><canvas id="cam" width="960" height="600" aria-label="Simulated beach camera with an overlay showing measured water movement and tracked swimmers"></canvas><canvas id="post" aria-hidden="true"></canvas><div class="abar" id="abar" aria-hidden="true"></div><p class="cap" id="cap" aria-live="polite" hidden></p></div></div>
       <div class="controls">
         <div class="segbtn" role="group" aria-label="View"><button id="vAI">AI view</button><button id="vHuman">Human view</button></div>
-        <button id="bVec" aria-pressed="true">Arrows: on</button><button id="bSend">Send a swimmer into the rip</button><button id="bShift">Move the rip</button><button id="bSound" aria-pressed="false">Siren: off</button><button id="bPause">Pause</button>
+        <button id="bVec" aria-pressed="true">Arrows: on</button><button id="bSend">Send a swimmer into the rip</button><button id="bShift">Move the rip</button><button id="bSound" aria-pressed="false">Sound: off</button><button id="bFx" aria-pressed="true">VFX: on</button><button id="bFull">Full screen</button><button id="bPause">Pause</button>
       </div>
       <p class="hint" id="viewHint" style="margin:0"></p>
       <div class="card" id="vPanel" hidden>
@@ -195,6 +241,6 @@ input[type=range] { accent-color: var(--sun); } select { border-radius: 0; borde
   </div>
   <footer><b>What’s real here.</b> The rip detector really runs: it measures water movement from the camera picture alone (<a href="accuracy.html">see how often it’s right</a>). <b>What’s simulated.</b> The beach, the swimmers and their positions, how people react, and the lifeguards. Time runs faster than real life. The agent follows fixed rules in this prototype. Built by Team The Paradise, VIT Vellore.</footer>
 </div>
-<script src="vision.js"></script><script src="sim.js"></script><script src="alerts.js"></script><script src="qr.js"></script><script src="app.js"></script>
+<script src="vision.js"></script><script src="sim.js"></script><script src="alerts.js"></script><script src="qr.js"></script><script src="app.js"></script><script src="fx.js"></script>
 </body>
 </html>

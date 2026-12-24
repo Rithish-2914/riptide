@@ -1,3 +1,4 @@
+window.VFX = window.VFX || { on: true };
 (() => {
   const { W, H, ZW, shoreY, zoneOf, clamp, ripStrength } = BEACH;
   const $ = id => document.getElementById(id), ZN = 'ABCDE', K = 3;      // K: camera px per engine px
@@ -31,6 +32,8 @@
     [['time', '', clock()], ['span', 't', tag], ['span', 'm', msg]].forEach(([e, c, t]) => { const n = document.createElement(e); n.className = c; n.textContent = t; li.append(n); });
     $('log').prepend(li); while ($('log').children.length > 40) $('log').lastChild.remove();
   }
+  const emit = (type, d) => dispatchEvent(new CustomEvent('riptide', { detail: Object.assign({ type }, d) }));
+  const at = (s, z) => ({ x: s.x, y: s.y, id: s.id, zone: ZN[z === undefined ? zoneOf(s.x) : z] });
   const after = (ms, fn) => queue.push({ at: world.now + ms, fn });
 
   // ---------- agent: turns what the camera measured into actions ----------
@@ -63,7 +66,7 @@
       if (s.alerted) { if (!s.rescuer) send(s); continue; }
       if (engine.inRip(s.x / K, s.y / K, 2)) {
         s.alerted = now; const z = zoneOf(s.x);
-        log('VISION', `Swimmer #${s.id} is inside the detected rip.`, 'bad'); send(s); warnZone(z, 'danger', s); continue;
+        log('VISION', `Swimmer #${s.id} is inside the detected rip.`, 'bad'); send(s); warnZone(z, 'danger', s); emit('danger', at(s)); continue;
       }
       const a = s.track[0], dt = now - a[2];
       if (!engine.det || dt < 600 || s.state !== 'swim') { s.hits = 0; continue; }
@@ -74,8 +77,8 @@
       if (s.hits === 3 && !(s.early && now - s.early < 20000)) {
         s.early = now; const z = zoneOf(s.path[0]);
         log('FORECAST', `Swimmer #${s.id} is on course to enter the rip in about ${(hit / 1000).toFixed(0)} s.`, 'warn');
-        wrist('!', 'Nearest wristband', `Watch swimmer #${s.id}: heading into the rip, Zone ${ZN[z]}.`, true); warnZone(z, 'early', s);
-        if (s.heeds !== false) after(700, () => { if (s.state === 'swim') { world.retarget(s); s.path = null; turned++; log('OUTCOME', `Swimmer #${s.id} saw the red pole and turned back. No rescue needed.`, 'ok'); } });
+        wrist('!', 'Nearest wristband', `Watch swimmer #${s.id}: heading into the rip, Zone ${ZN[z]}.`, true); warnZone(z, 'early', s); emit('early', at(s, z));
+        if (s.heeds !== false) after(700, () => { if (s.state === 'swim') { world.retarget(s); s.path = null; turned++; emit('turned', at(s)); log('OUTCOME', `Swimmer #${s.id} saw the red pole and turned back. No rescue needed.`, 'ok'); } });
       }
     }
   }
@@ -90,8 +93,8 @@
     if (type === 'drift') {
       if (e.early) lead.push((world.now - e.early) / 1000);
       const s = e; after(12000, () => { if (s.state === 'drift' && !s.alerted) { s.alerted = world.now; log('MISSED', `The camera missed swimmer #${s.id}. A lifeguard spotted them by eye.`, 'bad'); send(s); } });
-    } else if (type === 'reached') { reach.push((world.now - e.s.t0) / 1000 || 0); log('RESCUE', `Tower ${e.g.n} reached swimmer #${e.s.id}. Towing sideways, out of the rip.`, 'ok'); }
-    else if (type === 'rescued') { rescues++; log('RESCUE', `Swimmer #${e.s.id} is safe on the sand.`, 'ok'); wrist('T' + e.g.n, `Tower ${e.g.n} wristband`, 'Rescue complete. Back on watch.', false); }
+    } else if (type === 'reached') { emit('reached', at(e.s)); reach.push((world.now - e.s.t0) / 1000 || 0); log('RESCUE', `Tower ${e.g.n} reached swimmer #${e.s.id}. Towing sideways, out of the rip.`, 'ok'); }
+    else if (type === 'rescued') { rescues++; emit('rescued', at(e.s)); log('RESCUE', `Swimmer #${e.s.id} is safe on the sand.`, 'ok'); wrist('T' + e.g.n, `Tower ${e.g.n} wristband`, 'Rescue complete. Back on watch.', false); }
   }
   let ac = null;
   function siren() {
@@ -107,6 +110,7 @@
     if (game) return;
     const d = engine.det, z = d ? zoneOf(d.cx * K) : -1;
     if (z !== detZone) {
+      if (z >= 0) emit('detect', { x: d.cx * K, y: (d.y + d.h / 2) * K, zone: ZN[z] });
       if (z >= 0) log('VISION', `Rip measured in Zone ${ZN[z]}: water moving out to sea.`, 'bad'); else log('VISION', 'No rip in view.', 'ok');
       detZone = z;
     }
@@ -143,6 +147,31 @@
   const mono = '700 11px "JetBrains Mono", monospace';
   function tag(t, x, y, bg) { ctx.font = '700 12px "JetBrains Mono", monospace'; const w = ctx.measureText(t).width + 14; x = clamp(x, 0, W - w); ctx.fillStyle = bg; ctx.fillRect(x, y - 20, w, 20); ctx.fillStyle = '#08080D'; ctx.fillText(t, x + 7, y - 6); }
   function arrow(x, y, dx, dy, h = 5) { const m = Math.hypot(dx, dy) || 1, a = dx / m, b = dy / m; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.moveTo(x + dx - a * h + b * h * .7, y + dy - b * h - a * h * .7); ctx.lineTo(x + dx, y + dy); ctx.lineTo(x + dx - a * h - b * h * .7, y + dy - b * h + a * h * .7); ctx.stroke(); }
+  // Light streaks carried by the measured flow field (not by the simulator's own numbers).
+  let trails = [], trailT = 0;
+  function flowTrails(eng) {
+    const dt = clamp((world.now - trailT) / 1000, 0, .1); trailT = world.now; const sure = eng.cells.filter(c => c.sure), hot = eng.det ? sure.filter(c => c.rip) : [];
+    if (!sure.length) { trails = []; return; }
+    while (trails.length < 230) trails.push({ life: 0 });
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (const p of trails) {
+      let c = p.life > 0 && eng.grid.get(Math.floor(p.y / K / eng.cell) * eng.nx + Math.floor(p.x / K / eng.cell));
+      if (!c || !c.sure) { c = hot.length && Math.random() < .4 ? hot[Math.random() * hot.length | 0] : sure[Math.random() * sure.length | 0]; p.x = (c.x + (Math.random() - .5) * eng.cell) * K; p.y = (c.y + (Math.random() - .5) * eng.cell) * K; p.max = p.life = .5 + Math.random() * 1.1; }
+      const vx = c.u * K * 10, vy = c.v * K * 10, rip = c.rip && eng.det, a = Math.sin(Math.PI * clamp(p.life / p.max, 0, 1)); p.x += vx * dt; p.y += vy * dt; p.life -= dt;
+      const L = rip ? .22 : .16, g = ctx.createLinearGradient(p.x, p.y, p.x - vx * L, p.y - vy * L), q = rip ? '252,238,10' : '0,200,255';
+      g.addColorStop(0, `rgba(${q},${(rip ? .95 : .34) * a})`); g.addColorStop(1, `rgba(${q},0)`); ctx.strokeStyle = g; ctx.lineWidth = rip ? 2.6 : 1.2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - vx * L, p.y - vy * L); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /** Targeting ring that snaps onto a swimmer when they are first flagged. */
+  function reticle(s, c, since) {
+    const k = clamp((world.now - since) / 450, 0, 1), e = 1 - (1 - k) ** 3, R = 74 - 50 * e; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(world.now / 900 + (1 - e) * 2.5); ctx.strokeStyle = c; ctx.globalAlpha = .35 + .65 * e; ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, R, i * 2.094, i * 2.094 + 1.25); ctx.stroke(); } ctx.restore();
+  }
+  function beam(x, y, c, sweep) {
+    const a = -Math.PI / 2 + Math.sin(world.now / 700) * sweep, L = 330, g = ctx.createRadialGradient(x, y, 4, x, y, L); g.addColorStop(0, c + 'AA'); g.addColorStop(.35, c + '33'); g.addColorStop(1, c + '00');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, L, a - .16, a + .16); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
   function drawAI(eng) {
     if (vectors) for (const c of eng.cells) {
       if (!c.sure) continue; const m = Math.hypot(c.u, c.v); if (m < .3) continue;
@@ -173,20 +202,23 @@
       for (const g of world.guards) { ctx.fillStyle = '#8A6A3A'; ctx.fillRect(g.hx - 13, 556, 26, 18); ctx.fillStyle = '#FF2347'; ctx.fillRect(g.hx - 15, 552, 30, 6); ctx.fillStyle = '#08080D'; ctx.fillText('T' + g.n, g.hx - 7, 570); }
       for (let i = 0; i < 5; i++) {
         const x = (i + .5) * ZW + 30, y = shoreY(x) + 46, al = poleAlarm[i] > world.now, L = al ? 'bad' : level(zoneRisk[i]), on = !al || Math.floor(world.now / 300) % 2 === 0;
+        if (al && VFX.on) beam(x, y - 3, col.bad, .45);
         ctx.strokeStyle = '#8A8418'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.lineTo(x, y); ctx.stroke();
         ctx.save(); ctx.shadowColor = col[L]; ctx.shadowBlur = on ? 18 : 0; ctx.fillStyle = on ? col[L] : '#5a2a30'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, 7); ctx.fill(); ctx.restore();
         ctx.fillStyle = '#FCEE0A'; ctx.fillText(ZN[i], x + 10, y + 26);
       }
       for (const g of world.guards) { ctx.fillStyle = '#FF2347'; ctx.strokeStyle = '#FF9F1C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, 7); ctx.fill(); ctx.stroke(); if (g.state !== 'idle') { ctx.fillStyle = '#FF9F1C'; ctx.fillText('LG' + g.n, g.x + 9, g.y - 8); } }
     }
-    if (game ? game.reveal : aiView) drawAI(engine);
+    if (game ? game.reveal : aiView) { if (VFX.on) flowTrails(engine); drawAI(engine); }
     if (!game && aiView) {
       ctx.font = mono;
       for (const s of world.swimmers) {
         if (s.state !== 'swim' && s.state !== 'drift') continue;
         const c = s.alerted ? col.bad : s.path ? col.warn : '#00F0FF';
         ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = s.alerted ? 2.5 : 1.5; ctx.strokeRect(s.x - 13, s.y - 13, 26, 26); ctx.fillText(s.alerted ? `#${s.id} IN RIP` : `#${s.id}`, s.x - 13, s.y - 17);
-        if (s.path) { ctx.setLineDash([5, 5]); arrow(s.x, s.y, s.path[0] - s.x, s.path[1] - s.y); ctx.setLineDash([]); }
+        if (VFX.on && (s.alerted || (s.early && s.path))) reticle(s, c, s.alerted || s.early);
+        ctx.strokeStyle = c; ctx.lineWidth = 2;
+        if (s.path) { ctx.setLineDash([5, 5]); ctx.lineDashOffset = -world.now / 40; arrow(s.x, s.y, s.path[0] - s.x, s.path[1] - s.y); ctx.setLineDash([]); }
         if (s.alerted && engine.det) { const e = s.x < engine.det.cx * K ? -1 : 1; ctx.strokeStyle = ctx.fillStyle = col.ok; ctx.lineWidth = 3; arrow(s.x + 18 * e, s.y, 62 * e, 0, 8); ctx.fillText('WAY OUT', s.x + (e > 0 ? 26 : -76), s.y + 18); }
       }
     }
@@ -241,8 +273,8 @@
   }
   function guess(x, isZone) {
     if (!game || game.done || paused) return;
-    if (isZone ? zoneOf(world.ripX) === x : Math.abs(x - world.ripX) < 60) endRound((world.now - game.t0) / 1000 + game.miss * 5);
-    else { game.miss++; $('gMsg').textContent = 'Not that one. That water is only dark: nothing is flowing out. +5 s.'; }
+    if (isZone ? zoneOf(world.ripX) === x : Math.abs(x - world.ripX) < 60) { emit('right', { x: world.ripX, y: 330 }); endRound((world.now - game.t0) / 1000 + game.miss * 5); }
+    else { game.miss++; emit('wrong', {}); $('gMsg').textContent = 'Not that one. That water is only dark: nothing is flowing out. +5 s.'; }
   }
   function endRound(you) {
     game.done = game.reveal = true; const g = game, ai = g.aiT;
@@ -278,7 +310,7 @@
     if (tour) return endTour(); closeVideo(); endGame(); if (paused) $('bPause').click();
     Object.assign(world.cond, { swell: 1.6, tide: .25, wind: 18, onshore: true }); $('condSrc').textContent = 'manual'; sync();
     for (const s of world.swimmers) if (s.lure) world.retarget(s);
-    tour = { i: -1 }; $('bTour').textContent = 'Stop demo'; $('cap').hidden = false; tourNext();
+    tour = { i: -1 }; if (cv.getBoundingClientRect().top < 0 || cv.getBoundingClientRect().bottom > innerHeight) $('screen').scrollIntoView({ block: 'center' }); $('bTour').textContent = 'Stop demo'; $('cap').hidden = false; tourNext();
   }
   function tourNext() { if (++tour.i >= STEPS.length) return endTour(); const s = STEPS[tour.i]; tour.t = world.now; if (s[3]) s[3](); $('cap').textContent = s[0]; }
   function tourTick() { const [, min, cond] = STEPS[tour.i], t = (world.now - tour.t) / 1000; autoNext = world.now + 15000; if (t > min && (!cond || cond() || t > 40)) { if (tour.i === 2 && !hero) return endTour(); tourNext(); } }
@@ -318,7 +350,21 @@
   $('bSend').onclick = () => { closeVideo(); endGame(); autoNext = world.now + 25000; if (!world.lure(Math.random() < .5)) log('SYSTEM', world.ripOn ? 'No free swimmer right now.' : 'No rip in these conditions. Raise the swell or lower the tide.'); };
   $('bShift').onclick = () => { closeVideo(); endGame(); let x; do x = 110 + Math.random() * (W - 220); while (Math.abs(x - world.ripX) < 200); world.moveRip(x); log('SEA', 'The sandbar shifted and the rip moved. The camera has to find it again.', 'warn'); };
   $('bPause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; if (video) paused ? video.el.pause() : video.el.play(); };
-  $('bSound').onclick = e => { sound = !sound; pressed(e.target, sound); e.target.textContent = 'Siren: ' + (sound ? 'on' : 'off'); siren(); };
+  $('bSound').onclick = e => { sound = !sound; pressed(e.target, sound); e.target.textContent = 'Sound: ' + (sound ? 'on' : 'off'); surf(); siren(); };
+  // surf (filtered noise that swells) plus a low synth drone
+  let bed = null;
+  function surf() {
+    ac = ac || new AudioContext(); ac.resume();
+    if (!bed) {
+      const b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); bed = ac.createGain(); bed.gain.value = 0; bed.connect(ac.destination);
+      n.buffer = b; n.loop = true; f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = .10; l.frequency.value = .13; lg.gain.value = .06; l.connect(lg).connect(g.gain); n.connect(f).connect(g).connect(bed); n.start(); l.start();
+      for (const [hz, v] of [[55, .05], [82.6, .028], [110.4, .014]]) { const o = ac.createOscillator(), og = ac.createGain(), of = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = hz; of.type = 'lowpass'; of.frequency.value = 190; og.gain.value = v; o.connect(of).connect(og).connect(bed); o.start(); }
+    }
+    bed.gain.setTargetAtTime(sound ? 1 : 0, ac.currentTime, .4);
+  }
+  function blip(f, f2, len) { if (!sound || !ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0005, t + len); o.connect(g).connect(ac.destination); o.start(); o.stop(t + len); }
+  addEventListener('riptide', e => ({ detect: () => blip(300, 1200, .18), rescued: () => blip(520, 1040, .3), turned: () => blip(520, 1040, .3), right: () => blip(600, 1200, .2), wrong: () => blip(220, 90, .3) })[e.detail.type]?.());
   $('bTour').onclick = startTour; $('bGame').onclick = startGame;
   cv.onclick = e => { const r = cv.getBoundingClientRect(); guess((e.clientX - r.left) / r.width * W); };
   addEventListener('keydown', e => { if (game && e.key >= '1' && e.key <= '5' && !/INPUT|SELECT/.test(e.target.tagName)) guess(+e.key - 1, true); });
