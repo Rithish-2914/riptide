@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RIPTIDE Live Console</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
-/* Layout: an operations console. Camera feed on the left, the operator's rail (conditions, zones, agent log, alerts) on the right; stacks on narrow screens. Single dark look by design, matching the night-sea pitch deck. */
+/* Layout: an operations console. Camera feed on the left, the operator's rail (conditions, zones, agent log, alerts) on the right; stacks on narrow screens. Single dark look by design, cyberpunk: black, acid yellow, cyan, cut corners; matches the pitch deck. */
 :root {
-  --abyss: #06141B; --deep: #0B2230; --panel: #0E2A37; --line: #1E4250;
-  --foam: #EAF6F2; --mist: #A9C7C9; --dim: #739A9F;
-  --glow: #3FF0D2; --sun: #FF6B35;
-  --ok: #4ADE80; --warn: #FBBF24; --bad: #FF4D5E;
+  --abyss: #08080D; --deep: #12121A; --panel: #1C1C28; --line: #4D4A12;
+  --foam: #F7F7F0; --mist: #C4C4CF; --dim: #9292A0;
+  --glow: #00F0FF; --sun: #FCEE0A;
+  --ok: #2BFF88; --warn: #FF9F1C; --bad: #FF2347;
   --display: 'Syne', 'Arial Black', Arial, sans-serif;
-  --text: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --text: 'Chakra Petch', Bahnschrift, 'Segoe UI', Arial, sans-serif;
   --mono: 'JetBrains Mono', 'Courier New', monospace;
   color-scheme: dark;
 }
@@ -36,7 +36,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .stat span { font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; color: var(--dim); text-transform: uppercase; }
 .main { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; align-items: start; }
 .feed { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.cam { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #041016; }
+.cam { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #050509; }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 button { font: 600 13px var(--text); color: var(--foam); background: var(--deep); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
@@ -90,7 +90,7 @@ footer b { color: var(--mist); }
 @media (prefers-reduced-motion: reduce) { .live i, .wrist.buzz .face { animation: none; } .track i { transition: none; } }
 
 .cam { position: relative; }
-.cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 26px; background: rgba(6, 20, 27, .92); font-size: clamp(16px, 2vw, 25px); line-height: 1.3; font-weight: 600; }
+.cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 26px; background: rgba(8, 8, 13, .93); font-size: clamp(16px, 2vw, 25px); line-height: 1.3; font-weight: 600; }
 button[aria-pressed="true"]:not(.segbtn button):not(.langs button) { border-color: var(--glow); }
 button:disabled { opacity: .5; cursor: default; }
 select { font: 600 13px var(--text); color: var(--foam); background: var(--abyss); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
@@ -104,6 +104,35 @@ select { font: 600 13px var(--text); color: var(--foam); background: var(--abyss
 .join p, .card p { margin: 0; overflow-wrap: anywhere; } code { font-family: var(--mono); font-size: 12px; color: var(--glow); } a { color: var(--glow); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duo { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- cyberpunk skin ---- */
+body { background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 4px), linear-gradient(rgba(252,238,10,.035) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, rgba(252,238,10,.035) 1px, transparent 1px) 0 0 / 48px 48px, var(--abyss); }
+body::before { content: ''; display: block; height: 10px; background: repeating-linear-gradient(135deg, var(--sun) 0 14px, #08080D 14px 28px); }
+.brand h1 { position: relative; color: var(--sun); text-shadow: 3px 0 0 rgba(255, 35, 71, .85), -3px 0 0 rgba(0, 240, 255, .75); }
+.brand h1::after { content: 'RIPTIDE' / ''; position: absolute; inset: 0; color: var(--sun); text-shadow: none; animation: glitch 6s infinite steps(1); }
+@keyframes glitch { 0%, 91%, 100% { clip-path: inset(0); transform: none; } 92% { clip-path: inset(15% 0 55% 0); transform: translateX(-7px); } 94% { clip-path: inset(60% 0 12% 0); transform: translateX(8px); } 96% { clip-path: inset(38% 0 40% 0); transform: translateX(-4px); } }
+.eyebrow { background: var(--sun); color: #08080D; font-weight: 700; padding: 3px 14px 3px 8px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+.live { color: var(--bad); } .live i { background: var(--bad); border-radius: 0; }
+.card, .stat { --cut: 16px; border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  background: linear-gradient(225deg, var(--sun) calc(var(--cut) * .7071 + 1.5px), transparent 0), linear-gradient(45deg, var(--line) calc(var(--cut) * .7071 + 1px), transparent 0), var(--deep); }
+.stat { --cut: 12px; } .stat b { color: var(--sun); } .stat span { color: var(--mist); }
+.card h2 { color: var(--sun); padding-right: 12px; } .card h2 small { color: var(--mist); }
+.cam { border-radius: 0; border: 2px solid var(--sun); box-shadow: 0 0 26px rgba(252, 238, 10, .16); }
+.cap { border-top: 2px solid var(--sun); color: var(--sun); }
+button { border-radius: 0; border-color: #6B6715; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%); padding-right: 18px; }
+button:hover { background: #2A290C; border-color: var(--sun); }
+button:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--glow); }
+button.primary { color: #08080D; font-weight: 700; } button.primary:hover { background: #FFF76A; } button.primary:focus-visible { box-shadow: inset 0 0 0 3px #08080D; }
+.segbtn { border-radius: 0; border-color: #6B6715; } .segbtn button { clip-path: none; }
+.segbtn button[aria-pressed="true"], .langs button[aria-pressed="true"] { background: var(--sun); color: #08080D; border-color: var(--sun); }
+.segbtn button:focus-visible, .langs button[aria-pressed="true"]:focus-visible { box-shadow: inset 0 0 0 3px var(--glow); } .segbtn button[aria-pressed="true"]:focus-visible, .langs button[aria-pressed="true"]:focus-visible { box-shadow: inset 0 0 0 3px #08080D; }
+input[type=range] { accent-color: var(--sun); } select { border-radius: 0; border-color: #6B6715; } a, code { color: var(--glow); }
+.track, .track i, .pill, .heat, #qr svg { border-radius: 0; } .track { height: 10px; } .track i { -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); }
+.wrist, .phone, .bubble { border-radius: 0; } .wrist .face { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%); border: 0; background: var(--sun); color: #08080D; } .wrist.buzz .face { background: var(--bad); }
+.bubble.alarm { background: #3D0612; box-shadow: inset 0 0 0 1px var(--bad); }
+.fc button { clip-path: none; border-radius: 0; padding: 0; } .fc button:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+.log { scrollbar-color: #6B6715 var(--deep); }
+@media (prefers-reduced-motion: reduce) { .brand h1::after { animation: none; } }
 </style>
 </head>
 <body>

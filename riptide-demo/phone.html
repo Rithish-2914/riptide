@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RIPTIDE phone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Chakra+Petch:wght@400;600&display=swap">
 <style>
-:root{--abyss:#06141B;--deep:#0B2230;--line:#1E4250;--foam:#EAF6F2;--mist:#A9C7C9;--glow:#3FF0D2;--sun:#FF6B35;--bad:#FF4D5E;--ok:#4ADE80;--warn:#FBBF24;color-scheme:dark}
+:root{--abyss:#08080D;--deep:#12121A;--line:#6B6715;--foam:#F7F7F0;--mist:#C4C4CF;--glow:#00F0FF;--sun:#FCEE0A;--bad:#FF2347;--ok:#2BFF88;--warn:#FF9F1C;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--abyss);color:var(--foam);font:17px/1.5 Inter,system-ui,'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));gap:16px}
+body{background:var(--abyss);color:var(--foam);font:17px/1.5 'Chakra Petch',Bahnschrift,system-ui,'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));gap:16px}
 h1{font:800 26px Syne,'Arial Black',Arial,sans-serif;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center}.net{font-size:13px;color:var(--mist)}
 button{font:600 15px inherit;font-family:inherit;color:var(--foam);background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
@@ -18,6 +19,11 @@ main{flex:1;display:none;flex-direction:column;gap:14px;min-height:0}.on main{di
 .pole #box.alarm{background:var(--bad);animation:f 1s steps(2) infinite}@keyframes f{50%{background:#6b1420;color:#fff}}
 @media(prefers-reduced-motion:reduce){.pole #box.alarm{animation:none}}
 .demo{font-size:12px;color:var(--mist);margin:0}
+body::before{content:'';flex:none;height:10px;margin:calc(-1*max(18px,env(safe-area-inset-top))) -18px 0;background:repeating-linear-gradient(135deg,var(--sun) 0 14px,#08080D 14px 28px)}
+h1{color:var(--sun);text-shadow:2px 0 0 rgba(255,35,71,.85),-2px 0 0 rgba(0,240,255,.75)}
+button{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}button:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--glow)}
+button[aria-pressed=true]{background:var(--sun);border-color:var(--sun)}#join b{color:var(--sun)}
+#box{border-radius:0;border:2px solid var(--sun);clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}#box.alarm{background:#3D0612}.lifeguard #box h2{color:var(--sun)}
 </style></head><body>
 <div class="top"><h1>RIPTIDE</h1><span class="net" id="net">Not connected</span></div>
 <div id="join"><p>What should this phone be?</p>

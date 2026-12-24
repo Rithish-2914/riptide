@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RIPTIDE accuracy test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Chakra+Petch:wght@400;600&display=swap">
 <style>
-body{background:#06141B;color:#EAF6F2;font:15px/1.5 Inter,'Segoe UI',Arial,sans-serif;max-width:860px;margin:0 auto;padding:28px 20px 60px}
-h1{font:800 34px Syne,'Arial Black',Arial,sans-serif;margin:0 0 6px}a{color:#3FF0D2}p{color:#A9C7C9}
-button{font:600 14px inherit;background:#FF6B35;color:#06141B;border:0;border-radius:99px;padding:10px 18px;cursor:pointer}button:disabled{opacity:.5}
-table{border-collapse:collapse;width:100%;margin:18px 0}td,th{border-bottom:1px solid #1E4250;padding:9px 8px;text-align:left}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}th{color:#3FF0D2;font-weight:600}
+body{background:#08080D;color:#F7F7F0;font:15px/1.5 'Chakra Petch',Bahnschrift,'Segoe UI',Arial,sans-serif;max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font:800 34px Syne,'Arial Black',Arial,sans-serif;margin:0 0 6px}a{color:#00F0FF}p{color:#C4C4CF}
+button{font:600 14px inherit;background:#FCEE0A;color:#08080D;border:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);padding:10px 18px;cursor:pointer}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;margin:18px 0}td,th{border-bottom:1px solid #4D4A12;padding:9px 8px;text-align:left}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}th{color:#00F0FF;font-weight:600}
+h1{color:#FCEE0A;text-shadow:3px 0 0 rgba(255,35,71,.85),-3px 0 0 rgba(0,240,255,.75)}body{border-top:0}html{background:#08080D;border-top:10px solid;border-image:repeating-linear-gradient(135deg,#FCEE0A 0 14px,#08080D 14px 28px) 10}
 </style></head><body>
 <h1>Does the detector work?</h1>
 <p>Generates beaches with a known answer, films them, and gives the detector <b>only the pixels</b>. Half have a rip. The rest don't, and half of those have a decoy: dark, wave-free water that looks like a rip but isn't moving out to sea. Each clip is 8 seconds with sensor noise, brightness flicker and camera shake. The “looks dark” column is a simple rule that picks unusually dark water, for comparison.</p>

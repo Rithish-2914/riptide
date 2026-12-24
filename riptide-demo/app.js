@@ -5,7 +5,7 @@
   const EW = W / K, EH = H / K;
   const small = Object.assign(document.createElement('canvas'), { width: EW, height: EH }), sx = small.getContext('2d', { willReadFrequently: true });
   const gray = new Float32Array(EW * EH);
-  const col = { ok: '#4ADE80', warn: '#FBBF24', bad: '#FF4D5E' }, level = r => r >= 65 ? 'bad' : r >= 35 ? 'warn' : 'ok';
+  const col = { ok: '#2BFF88', warn: '#FF9F1C', bad: '#FF2347' }, level = r => r >= 65 ? 'bad' : r >= 35 ? 'warn' : 'ok';
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, fmtS = a => a.length ? avg(a).toFixed(1) + ' s' : '–';
   const pressed = (el, on) => el.setAttribute('aria-pressed', !!on);
   function fit() { const d = Math.min(2, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
@@ -141,38 +141,50 @@
 
   // ---------- drawing ----------
   const mono = '700 11px "JetBrains Mono", monospace';
-  function tag(t, x, y, bg) { ctx.font = '700 12px "JetBrains Mono", monospace'; const w = ctx.measureText(t).width + 14; x = clamp(x, 0, W - w); ctx.fillStyle = bg; ctx.fillRect(x, y - 20, w, 20); ctx.fillStyle = '#06141B'; ctx.fillText(t, x + 7, y - 6); }
+  function tag(t, x, y, bg) { ctx.font = '700 12px "JetBrains Mono", monospace'; const w = ctx.measureText(t).width + 14; x = clamp(x, 0, W - w); ctx.fillStyle = bg; ctx.fillRect(x, y - 20, w, 20); ctx.fillStyle = '#08080D'; ctx.fillText(t, x + 7, y - 6); }
   function arrow(x, y, dx, dy, h = 5) { const m = Math.hypot(dx, dy) || 1, a = dx / m, b = dy / m; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.moveTo(x + dx - a * h + b * h * .7, y + dy - b * h - a * h * .7); ctx.lineTo(x + dx, y + dy); ctx.lineTo(x + dx - a * h - b * h * .7, y + dy - b * h + a * h * .7); ctx.stroke(); }
   function drawAI(eng) {
     if (vectors) for (const c of eng.cells) {
       if (!c.sure) continue; const m = Math.hypot(c.u, c.v); if (m < .3) continue;
       const hot = c.rip && eng.det, L = Math.min(m * 5, 22) / m;
-      ctx.strokeStyle = hot ? 'rgba(255,107,53,.95)' : 'rgba(63,240,210,.38)'; ctx.lineWidth = hot ? 2.4 : 1.2; arrow(c.x * K, c.y * K, c.u * L, c.v * L);
+      ctx.strokeStyle = hot ? 'rgba(252,238,10,.95)' : 'rgba(0,240,255,.38)'; ctx.lineWidth = hot ? 2.4 : 1.2; arrow(c.x * K, c.y * K, c.u * L, c.v * L);
     }
     const d = eng.det; if (!d) return;
     const x = d.x * K, y = d.y * K, w = d.w * K, h = d.h * K, c = 20;
-    ctx.fillStyle = 'rgba(255,107,53,.10)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#FF6B35'; ctx.lineWidth = 4; ctx.beginPath();
+    ctx.fillStyle = 'rgba(252,238,10,.10)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#FCEE0A'; ctx.lineWidth = 4; ctx.beginPath();
     for (const [a, b, e, f] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { ctx.moveTo(a, b + c * f); ctx.lineTo(a, b); ctx.lineTo(a + c * e, b); }
-    ctx.stroke(); tag('RIP CURRENT · MEASURED', x, y - 3, '#FF6B35');
+    ctx.stroke(); tag('RIP CURRENT // MEASURED', x, y - 3, '#FCEE0A');
+  }
+  /** False-colour tint for the screen only. The detector's copy of the picture (see look()) is never tinted. */
+  function neon() {
+    ctx.save(); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = 'rgba(52,64,190,.62)'; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#A9A4C8'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+    ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, shoreY(x) + 2); ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = '#131308'; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = 'rgba(252,238,10,.10)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = -200; x < W + 200; x += 40) { ctx.moveTo(W / 2 + (x - W / 2) * .8, 450); ctx.lineTo(W / 2 + (x - W / 2) * 1.25, H); }
+    for (let y = 462, d = 14; y < H; y += d, d *= 1.25) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = '#FCEE0A'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, shoreY(x) + 2); ctx.stroke();
+    for (const s of world.swimmers) if (s.state === 'safe') { ctx.fillStyle = '#F2C9A0'; ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, 7); ctx.fill(); }
   }
   function drawSim() {
-    world.draw(ctx); ctx.font = mono;
+    world.draw(ctx); neon(); ctx.font = mono;
     if (!game) {
-      for (const g of world.guards) { ctx.fillStyle = '#8A6A3A'; ctx.fillRect(g.hx - 13, 556, 26, 18); ctx.fillStyle = '#FF4D5E'; ctx.fillRect(g.hx - 15, 552, 30, 6); ctx.fillStyle = '#06141B'; ctx.fillText('T' + g.n, g.hx - 7, 570); }
+      for (const g of world.guards) { ctx.fillStyle = '#8A6A3A'; ctx.fillRect(g.hx - 13, 556, 26, 18); ctx.fillStyle = '#FF2347'; ctx.fillRect(g.hx - 15, 552, 30, 6); ctx.fillStyle = '#08080D'; ctx.fillText('T' + g.n, g.hx - 7, 570); }
       for (let i = 0; i < 5; i++) {
         const x = (i + .5) * ZW + 30, y = shoreY(x) + 46, al = poleAlarm[i] > world.now, L = al ? 'bad' : level(zoneRisk[i]), on = !al || Math.floor(world.now / 300) % 2 === 0;
-        ctx.strokeStyle = '#3B3326'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.lineTo(x, y); ctx.stroke();
+        ctx.strokeStyle = '#8A8418'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.lineTo(x, y); ctx.stroke();
         ctx.save(); ctx.shadowColor = col[L]; ctx.shadowBlur = on ? 18 : 0; ctx.fillStyle = on ? col[L] : '#5a2a30'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, 7); ctx.fill(); ctx.restore();
-        ctx.fillStyle = '#06141B'; ctx.fillText(ZN[i], x + 10, y + 26);
+        ctx.fillStyle = '#FCEE0A'; ctx.fillText(ZN[i], x + 10, y + 26);
       }
-      for (const g of world.guards) { ctx.fillStyle = '#FF4D5E'; ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, 7); ctx.fill(); ctx.stroke(); if (g.state !== 'idle') { ctx.fillStyle = '#FBBF24'; ctx.fillText('LG' + g.n, g.x + 9, g.y - 8); } }
+      for (const g of world.guards) { ctx.fillStyle = '#FF2347'; ctx.strokeStyle = '#FF9F1C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.x, g.y, 6, 0, 7); ctx.fill(); ctx.stroke(); if (g.state !== 'idle') { ctx.fillStyle = '#FF9F1C'; ctx.fillText('LG' + g.n, g.x + 9, g.y - 8); } }
     }
     if (game ? game.reveal : aiView) drawAI(engine);
     if (!game && aiView) {
       ctx.font = mono;
       for (const s of world.swimmers) {
         if (s.state !== 'swim' && s.state !== 'drift') continue;
-        const c = s.alerted ? col.bad : s.path ? col.warn : '#3FF0D2';
+        const c = s.alerted ? col.bad : s.path ? col.warn : '#00F0FF';
         ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = s.alerted ? 2.5 : 1.5; ctx.strokeRect(s.x - 13, s.y - 13, 26, 26); ctx.fillText(s.alerted ? `#${s.id} IN RIP` : `#${s.id}`, s.x - 13, s.y - 17);
         if (s.path) { ctx.setLineDash([5, 5]); arrow(s.x, s.y, s.path[0] - s.x, s.path[1] - s.y); ctx.setLineDash([]); }
         if (s.alerted && engine.det) { const e = s.x < engine.det.cx * K ? -1 : 1; ctx.strokeStyle = ctx.fillStyle = col.ok; ctx.lineWidth = 3; arrow(s.x + 18 * e, s.y, 62 * e, 0, 8); ctx.fillText('WAY OUT', s.x + (e > 0 ? 26 : -76), s.y + 18); }
@@ -181,10 +193,10 @@
   }
   function draw() {
     if (video) drawVideo(); else drawSim();
-    ctx.fillStyle = 'rgba(6,20,27,.78)'; ctx.fillRect(0, 0, W, 30); ctx.font = '700 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#3FF0D2'; ctx.fillText(video ? 'YOUR FOOTAGE · EXPERIMENTAL' : game ? 'SPOT THE RIP · CLICK WHERE THE WATER IS PULLING OUT' : aiView ? 'AI VIEW · ARROWS ARE MEASURED FROM THE PIXELS' : 'HUMAN VIEW · CAN YOU SPOT THE RIP?', 12, 20);
-    const t = video ? '' : 'SIMULATED BEACH'; ctx.fillStyle = '#FF6B35'; ctx.fillText(t, W - 12 - ctx.measureText(t).width, 20);
-    if (paused) { ctx.fillStyle = 'rgba(6,20,27,.6)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#EAF6F2'; ctx.font = '800 40px Syne, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PAUSED', W / 2, H / 2); ctx.textAlign = 'left'; }
+    ctx.fillStyle = 'rgba(8,8,13,.78)'; ctx.fillRect(0, 0, W, 30); ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#00F0FF'; ctx.fillText(video ? 'YOUR FOOTAGE · EXPERIMENTAL' : game ? 'SPOT THE RIP · CLICK WHERE THE WATER IS PULLING OUT' : aiView ? 'AI VIEW · ARROWS ARE MEASURED FROM THE PIXELS' : 'HUMAN VIEW · CAN YOU SPOT THE RIP?', 12, 20);
+    const t = video ? '' : 'SIMULATED BEACH'; ctx.fillStyle = '#FCEE0A'; ctx.fillText(t, W - 12 - ctx.measureText(t).width, 20);
+    if (paused) { ctx.fillStyle = 'rgba(8,8,13,.6)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#F7F7F0'; ctx.font = '800 40px Syne, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PAUSED', W / 2, H / 2); ctx.textAlign = 'left'; }
   }
 
   // ---------- your own footage ----------
@@ -206,7 +218,7 @@
   }
   function closeVideo() { if (!video) return; video.el.pause(); if (video.el.srcObject) video.el.srcObject.getTracks().forEach(t => t.stop()); if (video.url) URL.revokeObjectURL(video.url); video.el.onerror = null; video.el.removeAttribute('src'); video = null; $('vPanel').hidden = true; setView(true); }
   function drawVideo() {
-    ctx.fillStyle = '#041016'; ctx.fillRect(0, 0, W, H); const v = video.el; if (!video.eng || v.readyState < 2) return;
+    ctx.fillStyle = '#050509'; ctx.fillRect(0, 0, W, H); const v = video.el; if (!video.eng || v.readyState < 2) return;
     ctx.drawImage(v, ...videoRect());
     if (!paused && Math.abs(v.currentTime - video.t) >= +$('vStep').value) {
       const wrapped = v.currentTime < video.t; video.t = v.currentTime;
@@ -214,8 +226,8 @@
       sx.setTransform(1, 0, 0, 1, 0, 0); sx.fillStyle = '#000'; sx.fillRect(0, 0, EW, EH); sx.setTransform(1 / K, 0, 0, 1 / K, 0, 0); sx.drawImage(v, ...videoRect());
       video.seen++; video.eng.push(toGray(sx.getImageData(0, 0, EW, EH), gray));
     }
-    ctx.strokeStyle = 'rgba(63,240,210,.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 6]); ctx.strokeRect(...video.roi); ctx.setLineDash([]); drawAI(video.eng);
-    tag(video.eng.det ? 'RIP-LIKE FLOW FOUND' : video.seen < 40 ? 'MEASURING…' : 'NO RIP-LIKE FLOW', 12, 62, video.eng.det ? '#FF6B35' : '#3FF0D2');
+    ctx.strokeStyle = 'rgba(0,240,255,.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 6]); ctx.strokeRect(...video.roi); ctx.setLineDash([]); drawAI(video.eng);
+    tag(video.eng.det ? 'RIP-LIKE FLOW FOUND' : video.seen < 40 ? 'MEASURING…' : 'NO RIP-LIKE FLOW', 12, 62, video.eng.det ? '#FCEE0A' : '#00F0FF');
   }
 
   // ---------- spot-the-rip game ----------
@@ -236,7 +248,7 @@
     game.done = game.reveal = true; const g = game, ai = g.aiT;
     g.you.push(you); g.ai.push(ai);
     const tr = document.createElement('tr'); for (const t of [g.round, you === null ? 'not found' : you.toFixed(1) + ' s' + (g.miss ? ` (${g.miss} wrong)` : ''), ai === null ? 'not yet' : ai.toFixed(1) + ' s']) { const td = document.createElement('td'); td.textContent = t; tr.append(td); } $('gRows').append(tr);
-    $('gMsg').textContent = you === null ? 'Time’s up. Orange arrows show the real rip.' : 'Correct. Orange arrows show what the detector measured.';
+    $('gMsg').textContent = you === null ? 'Time’s up. Yellow arrows show the real rip.' : 'Correct. Yellow arrows show what the detector measured.';
     setTimeout(() => { if (game === g) nextRound(); }, 3500);
   }
   function finishGame() {
@@ -255,7 +267,7 @@
   let hero = null;
   const STEPS = [
     ['This is what a lifeguard sees. One strip of this water can kill you. Which one?', 9, null, () => setView(false)],
-    ['RIPTIDE measures which way every patch of water is moving. The orange strip is pulling out to sea.', 10, () => engine.det, () => { engine = newEngine(); setView(true); }],
+    ['RIPTIDE measures which way every patch of water is moving. The yellow strip is pulling out to sea.', 10, () => engine.det, () => { engine = newEngine(); setView(true); }],
     ['A swimmer heads for the calm-looking gap. RIPTIDE projects their path…', 3, () => hero && (hero.early || hero.state !== 'swim'), () => { hero = world.lure(false); }],
     ['…and turns the pole red before they get there. This swimmer doesn’t notice.', 3, () => hero.alerted, null],
     ['They’re in the rip. The nearest lifeguard already knows who and where. Green arrow: swim sideways, not back.', 4, () => ['carried', 'safe', 'gone'].includes(hero.state), null],
@@ -300,7 +312,7 @@
   const manual = f => e => { endGame(); f(e); $('condSrc').textContent = 'manual'; sync(); };
   $('iSwell').oninput = manual(e => world.cond.swell = +e.target.value); $('iTide').oninput = manual(e => world.cond.tide = e.target.value / 100); $('iWind').oninput = manual(e => world.cond.wind = +e.target.value);
   $('wOn').onclick = manual(() => world.cond.onshore = true); $('wOff').onclick = manual(() => world.cond.onshore = false);
-  function setView(ai) { aiView = ai; pressed($('vAI'), ai); pressed($('vHuman'), !ai); $('viewHint').textContent = ai ? 'Orange = water measured moving out to sea. Yellow dashes = a swimmer’s projected path. The detector gets only the camera picture, never the simulator’s settings.' : 'No overlay. The rip is the darker, calmer-looking gap where waves don’t break. Hard to spot, right?'; }
+  function setView(ai) { aiView = ai; pressed($('vAI'), ai); pressed($('vHuman'), !ai); $('viewHint').textContent = ai ? 'Yellow = water measured moving out to sea. Orange dashes = a swimmer’s projected path. The detector gets only the camera picture, never the simulator’s settings.' : 'No overlay. The rip is the darker, calmer-looking gap where waves don’t break. Hard to spot, right?'; }
   $('vAI').onclick = () => setView(true); $('vHuman').onclick = () => setView(false);
   $('bVec').onclick = e => { vectors = !vectors; e.target.textContent = 'Arrows: ' + (vectors ? 'on' : 'off'); pressed(e.target, vectors); };
   $('bSend').onclick = () => { closeVideo(); endGame(); autoNext = world.now + 25000; if (!world.lure(Math.random() < .5)) log('SYSTEM', world.ripOn ? 'No free swimmer right now.' : 'No rip in these conditions. Raise the swell or lower the tide.'); };
