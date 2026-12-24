@@ -411,7 +411,11 @@ window.VFX = window.VFX || { on: true };
       return true;
     } catch { return server; }
   }
-  ping().then(ok => { if (ok) setInterval(ping, 3000); });
+  ping().then(ok => {
+    if (ok) return setInterval(ping, 3000);
+    // hosted as a plain website: there is no alert server, so only tabs in this browser can be linked
+    if (/^http/.test(location.protocol)) $('joinTxt').innerHTML = '<a href="phone.html" target="_blank">Open the phone page</a> in a second window, pick a role, then send a swimmer into the rip. Alerts on other devices need the laptop version.';
+  });
 
   sync(); setView(true); renderBubble(); outlook();
   log('SYSTEM', 'Camera online: 5 warning poles, 3 lifeguard towers.');
