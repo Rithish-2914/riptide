@@ -18,7 +18,9 @@
   --mono: 'JetBrains Mono', 'Courier New', monospace;
   color-scheme: dark;
 }
-html, body { background: var(--abyss); color: var(--foam); }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--abyss); color: var(--foam); }
+*, *::before { box-sizing: border-box; }
 body { font-family: var(--text); font-size: 15px; line-height: 1.45; }
 .wrap { max-width: 1440px; margin: 0 auto; padding-block: 20px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -28,7 +30,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .live { font-family: var(--mono); font-size: 12px; letter-spacing: 2px; color: var(--sun); display: flex; align-items: center; gap: 8px; }
 .live i { width: 9px; height: 9px; border-radius: 50%; background: var(--sun); animation: blink 1.6s infinite; }
 @keyframes blink { 50% { opacity: .25; } }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .stat { background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
 .stat b { font-family: var(--display); font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat span { font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; color: var(--dim); text-transform: uppercase; }
@@ -77,7 +79,7 @@ input[type=range] { width: 100%; accent-color: var(--glow); }
 .phone { background: var(--abyss); border: 1px solid var(--line); border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .phone .who { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: var(--dim); }
 .bubble { background: var(--panel); border-radius: 4px 14px 14px 14px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
-.bubble.alarm { border-left: 3px solid var(--bad); }
+.bubble.alarm { background: #4A0F18; }
 .langs { display: flex; gap: 4px; flex-wrap: wrap; }
 .langs button { padding: 4px 9px; font-size: 11px; }
 .langs button[aria-pressed="true"] { background: var(--glow); color: var(--abyss); border-color: var(--glow); }
@@ -86,664 +88,84 @@ footer b { color: var(--mist); }
 @media (max-width: 1150px) { .main { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .alerts { grid-template-columns: minmax(0, 1fr); } .log li { grid-template-columns: 56px minmax(0, 1fr); } .log time { grid-row: span 2; } }
 @media (prefers-reduced-motion: reduce) { .live i, .wrist.buzz .face { animation: none; } .track i { transition: none; } }
+
+.cam { position: relative; }
+.cap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 26px; background: rgba(6, 20, 27, .92); font-size: clamp(16px, 2vw, 25px); line-height: 1.3; font-weight: 600; }
+button[aria-pressed="true"]:not(.segbtn button):not(.langs button) { border-color: var(--glow); }
+button:disabled { opacity: .5; cursor: default; }
+select { font: 600 13px var(--text); color: var(--foam); background: var(--abyss); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.fc { display: flex; align-items: flex-end; gap: 2px; height: 92px; }
+.fc button { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 3px 3px 0 0; } .fc button:hover, .fc button:focus-visible { filter: brightness(1.35); }
+.fc .mid { margin-left: 5px; }
+.heat { display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: var(--abyss); } .heat i { flex: 1; background: var(--sun); }
+.ends { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+.join { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; } #qr svg { width: 128px; display: block; border-radius: 8px; }
+.join p, .card p { margin: 0; overflow-wrap: anywhere; } code { font-family: var(--mono); font-size: 12px; color: var(--glow); } a { color: var(--glow); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duo { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
-
 <div class="wrap">
   <header>
-    <div class="brand">
-      <h1>RIPTIDE</h1>
-      <span class="eyebrow">Live console · Team The Paradise · Goa Buildathon ’27</span>
-    </div>
-    <div class="live"><i></i><span id="clock">CAM 04 · CALANGUTE · 16:30:00 IST</span></div>
+    <div class="brand"><h1>RIPTIDE</h1><span class="eyebrow">Live console · Team The Paradise · Goa Buildathon ’27</span></div>
+    <div class="live"><i></i><span id="clock"></span></div>
   </header>
-
-  <section class="stats" aria-label="Session totals">
-    <div class="stat"><b id="sTracked">0</b><span>Swimmers tracked</span></div>
-    <div class="stat"><b id="sAlerts">0</b><span>Phones alerted</span></div>
+  <section class="stats" aria-label="Session totals (simulated)">
+    <div class="stat"><b id="sTurned">0</b><span>Turned back in time</span></div>
+    <div class="stat"><b id="sLead">–</b><span>Warning before rip</span></div>
+    <div class="stat"><b id="sAlerts">0</b><span>Sim phones alerted</span></div>
     <div class="stat"><b id="sRescues">0</b><span>Rescues</span></div>
-    <div class="stat"><b id="sResp">–</b><span>Avg time to reach</span></div>
+    <div class="stat"><b id="sResp">–</b><span>Rip to lifeguard</span></div>
   </section>
-
   <div class="main">
     <section class="feed" aria-label="Camera feed">
-      <div class="cam"><canvas id="cam" width="960" height="600" aria-label="Simulated beach camera with AI overlay showing a rip current and tracked swimmers"></canvas></div>
+      <div class="controls"><button id="bTour" class="primary">▶ Run the 45-second demo</button><button id="bGame">Spot the rip game</button><button id="bFile">Try your own video</button><button id="bCam">Use a camera</button><input id="fVid" type="file" accept="video/*" hidden></div>
+      <div class="cam"><canvas id="cam" width="960" height="600" aria-label="Simulated beach camera with an overlay showing measured water movement and tracked swimmers"></canvas><p class="cap" id="cap" aria-live="polite" hidden></p></div>
       <div class="controls">
-        <div class="segbtn" role="group" aria-label="View">
-          <button id="vAI" aria-pressed="true">AI view</button>
-          <button id="vHuman" aria-pressed="false">Human view</button>
-        </div>
-        <button id="bVec" aria-pressed="true">Flow vectors: on</button>
-        <button id="bSend" class="primary">Send a swimmer into the rip</button>
-        <button id="bAdd">Add swimmer</button>
-        <button id="bShift">Move the rip</button>
-        <button id="bPause">Pause</button>
+        <div class="segbtn" role="group" aria-label="View"><button id="vAI">AI view</button><button id="vHuman">Human view</button></div>
+        <button id="bVec" aria-pressed="true">Arrows: on</button><button id="bSend">Send a swimmer into the rip</button><button id="bShift">Move the rip</button><button id="bSound" aria-pressed="false">Siren: off</button><button id="bPause">Pause</button>
       </div>
-      <p class="hint" id="viewHint">AI view: orange box = rip current found by optical flow. Cyan boxes = tracked swimmers. Switch to Human view to see what a lifeguard sees.</p>
+      <p class="hint" id="viewHint" style="margin:0"></p>
+      <div class="card" id="vPanel" hidden>
+        <h2>YOUR FOOTAGE <small>stays on this device</small></h2>
+        <label class="slider" for="vTop">Water top<input id="vTop" type="range" min="0" max="70" value="10"><span></span></label>
+        <label class="slider" for="vBot">Water bottom<input id="vBot" type="range" min="30" max="100" value="80"><span></span></label>
+        <label class="slider" for="vStep">Compare every<input id="vStep" type="range" min="0.1" max="1" step="0.1" value="0.3"><output id="oStep">0.3 s</output></label>
+        <div class="row"><label>Open sea is <select id="vSea"><option value="up">at the top</option><option value="left">on the left</option><option value="right">on the right</option><option value="down">at the bottom</option></select></label><button id="vClose">Back to the simulated beach</button></div>
+        <p class="note">For slow or distant water, compare over a longer gap.</p>
+      </div>
+      <div class="card" id="gamePanel" hidden><h2>YOU vs RIPTIDE <small id="gTime"></small></h2><p id="gMsg" aria-live="polite"></p><table><thead><tr><th>Round</th><th>You</th><th>RIPTIDE</th></tr></thead><tbody id="gRows"></tbody></table></div>
+      <div class="card">
+        <h2>48-HOUR RIP OUTLOOK <select id="selBeach" aria-label="Beach"></select></h2>
+        <div class="fc" id="fc"></div>
+        <p class="hint" id="fcRead"></p>
+        <div class="row"><button id="bUse" disabled>Use the current sea in the simulator</button><span class="hint" id="fcBest"></span></div>
+        <p class="note">Real wave, tide and wind forecasts from Open-Meteo, fed through our untested concept formula. Do not use it to decide whether to swim. For that, ask the lifeguard.</p>
+      </div>
+      <div class="duo">
+        <div class="card"><h2>RIP MEMORY <small>this session</small></h2><div class="heat" id="heat"></div><div class="ends"><span>Zone A</span><span>Zone E</span></div><p class="note">Where rips were measured. Over a season, this shows where the next tower should go.</p></div>
+        <div class="card"><h2>REAL PHONES <small id="joined"></small></h2><div class="join"><div id="qr"></div><div><p class="hint" id="joinTxt">Start with <code>python server.py --lan</code> to get a QR code here. Or <a href="phone.html" target="_blank">open the phone page</a> in another tab.</p><p class="note" id="joinUrl"></p></div></div></div>
+      </div>
     </section>
-
     <aside class="rail">
       <div class="card">
         <h2>SEA CONDITIONS <small id="condSrc">manual</small></h2>
-        <label class="slider" for="iSwell">Swell<input id="iSwell" type="range" min="0" max="3" step="0.1" value="1.4"><output id="oSwell">1.4 m</output></label>
-        <label class="slider" for="iTide">Tide<input id="iTide" type="range" min="0" max="100" step="1" value="30"><output id="oTide">Low</output></label>
-        <label class="slider" for="iWind">Wind<input id="iWind" type="range" min="0" max="45" step="1" value="18"><output id="oWind">18 km/h</output></label>
-        <div class="row">
-          <div class="segbtn" role="group" aria-label="Wind direction">
-            <button id="wOn" aria-pressed="true">Onshore (W)</button>
-            <button id="wOff" aria-pressed="false">Offshore (E)</button>
-          </div>
-          <button id="bLive">Load live Calangute data</button>
-        </div>
-        <div class="slider" style="grid-template-columns: 82px minmax(0,1fr) 70px"><span>Rip strength</span><div class="track"><i id="ripBar"></i></div><output id="oRip">–</output></div>
-        <p class="note" id="liveNote">Low tide, big swell and onshore wind make rips stronger. Try it.</p>
+        <label class="slider" for="iSwell">Swell<input id="iSwell" type="range" min="0" max="3" step="0.1"><output id="oSwell"></output></label><label class="slider" for="iTide">Tide<input id="iTide" type="range" min="0" max="100"><output id="oTide"></output></label><label class="slider" for="iWind">Wind<input id="iWind" type="range" min="0" max="45"><output id="oWind"></output></label>
+        <div class="segbtn" role="group" aria-label="Wind direction" style="align-self:flex-start"><button id="wOn">Onshore (W)</button><button id="wOff">Offshore (E)</button></div>
+        <div class="slider"><span>Rip strength</span><div class="track"><i id="ripBar"></i></div><output id="oRip"></output></div>
       </div>
-
-      <div class="card">
-        <h2>ZONE RISK <small>poles on the sand</small></h2>
-        <div class="zones" id="zones"></div>
-      </div>
-
-      <div class="card">
-        <h2>ALERTS</h2>
-        <div class="alerts">
-          <div class="wrist" id="wrist">
-            <div class="face" id="wFace">T2</div>
-            <strong id="wTitle">Lifeguard wristband</strong>
-            <p id="wText">On watch. No alerts.</p>
-          </div>
-          <div class="phone" aria-live="polite">
-            <div class="who">RIPTIDE BEACH ALERT · SMS / CHAT</div>
-            <div class="bubble" id="bubble">All zones clear. Swim between the green poles.</div>
-            <div class="langs" role="group" aria-label="Alert language">
-              <button data-lang="en" aria-pressed="true">EN</button>
-              <button data-lang="hi" aria-pressed="false">हिंदी</button>
-              <button data-lang="ru" aria-pressed="false">RU</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>AGENT LOG <small>newest first</small></h2>
-        <ul class="log" id="log"></ul>
-      </div>
+      <div class="card"><h2>ZONE RISK <small id="evid"></small></h2><div class="zones" id="zones"></div><p class="note">Measured by the camera, plus swell. Detector: <span id="vms"></span>.</p></div>
+      <div class="card"><h2>ALERTS</h2><div class="alerts">
+        <div class="wrist" id="wrist"><div class="face" id="wFace">T2</div><strong id="wTitle">Lifeguard wristband</strong><p id="wText">On watch. No alerts.</p></div>
+        <div class="phone"><div class="who">RIPTIDE BEACH ALERT</div><div class="bubble" id="bubble" aria-live="polite"></div><div class="langs" id="langs" role="group" aria-label="Alert language"></div></div>
+      </div></div>
+      <div class="card"><h2>EVENT LOG <button id="bCsv" style="padding:3px 10px;font-size:11px">Save CSV</button></h2><ul class="log" id="log"></ul></div>
     </aside>
   </div>
-
-  <footer><b>Concept prototype.</b> This console simulates the camera feed and the water’s movement in your browser so judges can try RIPTIDE end to end. The full system runs YOLO swimmer tracking and optical-flow rip detection on real beach CCTV, with an AI agent sending the alerts. Built by Team The Paradise, VIT Vellore.</footer>
+  <footer><b>What’s real here.</b> The rip detector really runs: it measures water movement from the camera picture alone (<a href="accuracy.html">see how often it’s right</a>). <b>What’s simulated.</b> The beach, the swimmers and their positions, how people react, and the lifeguards. Time runs faster than real life. The agent follows fixed rules in this prototype. Built by Team The Paradise, VIT Vellore.</footer>
 </div>
-
-<script>
-(() => {
-  const W = 960, H = 600;
-  const cv = document.getElementById('cam'), ctx = cv.getContext('2d');
-  const $ = id => document.getElementById(id);
-  const ZN = ['A', 'B', 'C', 'D', 'E'];
-  const ZW = W / 5;
-  const PX_M = 0.25; // metres per pixel
-
-  function fit() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = W * dpr; cv.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  fit();
-  window.addEventListener('resize', fit);
-
-  // ---------- state ----------
-  const cond = { swell: 1.4, tide: 0.30, wind: 18, onshore: true };
-  let S = 0, swellN = 0, ripOn = true;
-  let ripX = 470;
-  let aiView = true, vectors = true, paused = false, lang = 'en';
-  let now = 0, last = performance.now();
-  const clockStart = 16 * 3600 + 30 * 60;
-  let particles = [], crests = [], swimmers = [], guards = [], queue = [];
-  let nextId = 1, alertsSent = 0, rescues = 0, respTimes = [];
-  let zoneRisk = [0, 0, 0, 0, 0], poleAlarm = [0, 0, 0, 0, 0];
-  let det = null, detZone = -1, lastAlert = null, crestTimer = 0, autoNext = 5000, frame = 0;
-
-  const shoreY = x => 470 + 8 * Math.sin(x / 140) + 5 * Math.sin(x / 53);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const zoneOf = x => clamp(Math.floor(x / ZW), 0, 4);
-
-  function computeS() {
-    swellN = cond.swell / 2.5;
-    const windN = cond.wind / 40;
-    S = clamp(0.12 + swellN * 0.55 + (1 - cond.tide) * 0.25 + (cond.onshore ? windN * 0.2 : -windN * 0.1), 0, 1);
-    ripOn = S > 0.32;
-    $('ripBar').style.width = Math.round(S * 100) + '%';
-    $('ripBar').style.background = S > 0.65 ? 'var(--bad)' : S > 0.4 ? 'var(--warn)' : 'var(--ok)';
-    $('oRip').textContent = ripOn ? Math.round(S * 100) + '%' : 'none';
-  }
-
-  const hw = y => 20 + (shoreY(ripX) - y) * 0.06;
-  const headR = () => 55 + 45 * S;
-  function inChannel(x, y) {
-    if (!ripOn || y > shoreY(x)) return false;
-    if (y >= 230) return Math.abs(x - ripX) < hw(y);
-    return Math.hypot(x - ripX, (y - 200) * 1.3) < headR();
-  }
-  function flow(x, y) {
-    if (y > shoreY(x) || y < 100) return [0, 0];
-    let vx = (cond.onshore ? 0.05 : -0.05), vy = 0;
-    const push = 0.18 + 0.25 * swellN;
-    if (y > 300) {
-      vy += push;
-      if (ripOn) vx += Math.sign(ripX - x) * 0.7 * S * Math.exp(-Math.abs(x - ripX) / 200);
-    }
-    if (ripOn) {
-      const dx = x - ripX;
-      if (y >= 230) {
-        const h = hw(y);
-        if (Math.abs(dx) < h) { const k = 1 - (dx / h) ** 2; vy -= 2.6 * S * k + (y > 300 ? push * k : 0); vx *= (1 - k); }
-      } else {
-        const r = Math.hypot(dx, (y - 200) * 1.3), R = headR();
-        if (r < R) { const k = 1 - r / R; vx += dx / (r + 1) * 0.9 * S * k; vy += -0.5 * S * k + (y - 200) / (r + 1) * 0.5 * S * k; }
-      }
-    }
-    return [vx, vy];
-  }
-
-  // ---------- entities ----------
-  function spawnParticle(p) {
-    p = p || {};
-    p.x = Math.random() * W;
-    p.y = 110 + Math.pow(Math.random(), 0.7) * (shoreY(p.x) - 112);
-    p.age = 0; p.life = 200 + Math.random() * 300;
-    return p;
-  }
-  // side: -1 = stay left of the rip, 1 = stay right, 0 = anywhere away from it
-  function waterTarget(awayFromRip, side) {
-    for (let i = 0; i < 30; i++) {
-      const x = 30 + Math.random() * (W - 60);
-      const y = 345 + Math.random() * (shoreY(x) - 360);
-      if (!awayFromRip) return [x, y];
-      if (Math.abs(x - ripX) > 90 && (!side || Math.sign(x - ripX) === side)) return [x, y];
-    }
-    const x = clamp(ripX + (side || 1) * 200, 30, W - 30);
-    return [x, 400];
-  }
-  function addSwimmer(x, y) {
-    const t = waterTarget(true);
-    if (x === undefined) { x = t[0]; y = t[1]; }
-    const tt = waterTarget(true, Math.sign(x - ripX) || 1);
-    swimmers.push({ id: nextId++, x, y, tx: tt[0], ty: tt[1], state: 'swim', t0: 0, rescuer: null, phase: Math.random() * 6 });
-  }
-  function initGuards() {
-    guards = [150, 480, 810].map((x, i) => ({ n: i + 1, hx: x, hy: 548, x, y: 548, state: 'idle', target: null, tow: null }));
-  }
-
-  // ---------- log & schedule ----------
-  function clockStr() {
-    const t = clockStart + Math.floor(now / 1000);
-    const h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, s = t % 60;
-    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
-  }
-  function log(tag, msg, lvl) {
-    const li = document.createElement('li');
-    li.className = lvl || 'info';
-    li.innerHTML = '<time></time><span class="t"></span><span class="m"></span>';
-    li.children[0].textContent = clockStr();
-    li.children[1].textContent = tag;
-    li.children[2].textContent = msg;
-    const ul = $('log');
-    ul.prepend(li);
-    while (ul.children.length > 40) ul.lastChild.remove();
-  }
-  const after = (ms, fn) => queue.push({ at: now + ms, fn });
-
-  // ---------- incidents ----------
-  function startIncident(s) {
-    s.state = 'drift'; s.t0 = now;
-    const z = zoneOf(s.x);
-    log('VISION', `Swimmer #${s.id} is inside the rip channel and drifting out to sea.`, 'bad');
-    after(400, () => log('RISK', `Zone ${ZN[z]} risk ${Math.round(Math.max(zoneRisk[z], 80))}/100: DANGER.`, 'bad'));
-    after(1000, () => { poleAlarm[z] = now + 14000; log('AGENT', `Pole ${ZN[z]}: red light and siren on.`, 'warn'); });
-    after(1300, () => {
-      const n = 8 + Math.floor(Math.random() * 22);
-      alertsSent += n; lastAlert = { z, at: now };
-      renderBubble();
-      log('AGENT', `Alert sent to ${n} phones near Zone ${ZN[z]} in each phone’s language (EN, HI, RU).`, 'warn');
-    });
-  }
-  function tryDispatch(s) {
-    let best = null, bd = 1e9;
-    for (const g of guards) if (g.state === 'idle') { const d = Math.hypot(g.x - s.x, g.y - s.y); if (d < bd) { bd = d; best = g; } }
-    if (!best) return;
-    best.state = 'run'; best.target = s; s.rescuer = best;
-    const m = Math.round(bd * PX_M);
-    log('AGENT', `Dispatching the Tower ${best.n} lifeguard, ${m} m away. Wristband buzzing.`, 'warn');
-    const w = $('wrist');
-    $('wFace').textContent = 'T' + best.n;
-    $('wTitle').textContent = `Tower ${best.n} wristband`;
-    $('wText').textContent = `GO: swimmer #${s.id} in rip, Zone ${ZN[zoneOf(s.x)]}, ${m} m.`;
-    w.classList.remove('buzz'); void w.offsetWidth; w.classList.add('buzz');
-  }
-
-  // ---------- alert text ----------
-  const beach = { en: 'Calangute', hi: 'कलंगुट', ru: 'Калангут' };
-  function renderBubble() {
-    const b = $('bubble');
-    if (!lastAlert || now - lastAlert.at > 30000) {
-      b.className = 'bubble';
-      b.textContent = { en: 'All zones clear. Swim between the green poles.', hi: 'सभी ज़ोन सुरक्षित हैं। हरे खंभों के बीच तैरें।', ru: 'Все зоны безопасны. Купайтесь между зелёными столбами.' }[lang];
-      return;
-    }
-    const z = ZN[lastAlert.z];
-    b.className = 'bubble alarm';
-    b.textContent = {
-      en: `⚠ ${beach.en}, Zone ${z}: strong rip current right now. Stay out of the water near the red pole. If you are pulled out, swim parallel to the shore and raise your arm.`,
-      hi: `⚠ ${beach.hi}, ज़ोन ${z}: अभी तेज़ रिप करंट है। लाल खंभे के पास पानी में न जाएँ। अगर बहने लगें, तो किनारे के समानांतर तैरें और हाथ उठाएँ।`,
-      ru: `⚠ ${beach.ru}, зона ${z}: сейчас сильное отбойное течение. Не заходите в воду у красного столба. Если вас уносит, плывите параллельно берегу и поднимите руку.`
-    }[lang];
-  }
-
-  // ---------- zones UI ----------
-  const zonesEl = $('zones');
-  ZN.forEach((n, i) => {
-    const d = document.createElement('div');
-    d.className = 'zone';
-    d.innerHTML = `<span class="name">Zone ${n}</span><div class="track"><i id="zb${i}"></i></div><span class="val" id="zv${i}">0</span><span class="pill ok" id="zp${i}">SAFE</span>`;
-    zonesEl.appendChild(d);
-  });
-  const level = r => r >= 65 ? 'bad' : r >= 35 ? 'warn' : 'ok';
-  const col = { ok: '#4ADE80', warn: '#FBBF24', bad: '#FF4D5E' };
-  function updateZones() {
-    for (let i = 0; i < 5; i++) {
-      const c = (i + 0.5) * ZW;
-      let r = 8 + swellN * 14;
-      if (ripOn) r += 62 * S * Math.max(0, 1 - Math.abs(c - ripX) / 230);
-      for (const s of swimmers) if ((s.state === 'drift' || s.state === 'carried') && zoneOf(s.x) === i) r += 30;
-      r = clamp(r, 0, 100);
-      zoneRisk[i] += (r - zoneRisk[i]) * 0.3;
-      const v = Math.round(zoneRisk[i]), L = level(v);
-      $('zb' + i).style.width = v + '%';
-      $('zb' + i).style.background = col[L];
-      $('zv' + i).textContent = v;
-      const p = $('zp' + i);
-      p.className = 'pill ' + L;
-      p.textContent = { ok: 'SAFE', warn: 'CAUTION', bad: 'DANGER' }[L];
-    }
-  }
-
-  // ---------- detection ----------
-  function detect() {
-    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0;
-    for (let y = 120; y < 470; y += 20) for (let x = 10; x < W; x += 20) {
-      if (y > shoreY(x) - 4) continue;
-      if (flow(x, y)[1] < -0.9) { n++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-    }
-    const prev = detZone;
-    if (n >= 4) {
-      det = { x: x0 - 16, y: y0 - 16, w: x1 - x0 + 32, h: Math.min(shoreY(ripX), y1 + 16) - y0 + 16, conf: clamp(0.55 + S * 0.42, 0, 0.99) };
-      detZone = zoneOf(ripX);
-    } else { det = null; detZone = -1; }
-    if (detZone !== prev) {
-      if (detZone >= 0) log('VISION', `Rip channel found in Zone ${ZN[detZone]} (confidence ${det.conf.toFixed(2)}).`, 'info');
-      else log('VISION', 'No rip channel visible. Water moving normally.', 'ok');
-    }
-  }
-
-  // ---------- update ----------
-  function step(k) {
-    // particles
-    for (const p of particles) {
-      const [vx, vy] = flow(p.x, p.y);
-      p.x += vx * 1.1 * k + (Math.random() - 0.5) * 0.3;
-      p.y += vy * 1.1 * k + (Math.random() - 0.5) * 0.3;
-      p.age += k;
-      if (p.x < 0 || p.x > W || p.y < 100 || p.y > shoreY(p.x) || p.age > p.life) spawnParticle(p);
-    }
-    // wave crests
-    crestTimer -= k;
-    if (crestTimer <= 0) { crests.push({ y: 110, ph: Math.random() * 6 }); crestTimer = 150 - swellN * 70; }
-    const sp = 0.45 + swellN * 0.5;
-    for (const c of crests) c.y += sp * k;
-    crests = crests.filter(c => c.y < 480);
-
-    // swimmers
-    for (const s of swimmers) {
-      s.phase += 0.08 * k;
-      if (s.state === 'swim') {
-        const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy);
-        if (!s.lure && (d < 6 || Math.random() < 0.002)) { const t = waterTarget(true, Math.sign(s.x - ripX)); s.tx = t[0]; s.ty = t[1]; }
-        const [vx, vy] = flow(s.x, s.y);
-        // swimmers feel the waves pushing them in; only a lured swimmer heads into the calm-looking gap
-        s.x += (dx / (d || 1)) * 0.3 * k + (s.lure ? vx * 0.35 * k : 0);
-        s.y += (dy / (d || 1)) * 0.3 * k + Math.max(0, vy) * 0.3 * k;
-        s.y = Math.min(s.y, shoreY(s.x) - 6);
-        if (inChannel(s.x, s.y) && flow(s.x, s.y)[1] < -0.7) { s.lure = false; startIncident(s); }
-      } else if (s.state === 'drift') {
-        const [vx, vy] = flow(s.x, s.y);
-        s.x += vx * 0.8 * k + Math.sin(s.phase) * 0.2;
-        s.y += Math.min(vy, -0.15) * 0.8 * k;
-        s.y = Math.max(s.y, 115);
-        if (!s.rescuer && now - s.t0 > 800) tryDispatch(s);
-      } else if (s.state === 'carried') {
-        s.x = s.rescuer.x + 7; s.y = s.rescuer.y;
-      } else if (s.state === 'safe' && now > s.safeUntil) {
-        s.state = 'gone';
-      }
-    }
-    swimmers = swimmers.filter(s => s.state !== 'gone');
-    while (swimmers.length < 5) addSwimmer();
-
-    // lifeguards
-    for (const g of guards) {
-      const water = g.y < shoreY(g.x);
-      if (g.state === 'run') {
-        const s = g.target, dx = s.x - g.x, dy = s.y - g.y, d = Math.hypot(dx, dy), v = (water ? 1.5 : 2.3) * k;
-        if (d < 9) {
-          s.state = 'carried';
-          respTimes.push((now - s.t0) / 1000);
-          g.state = 'tow';
-          const side = s.x < ripX ? -1 : 1;
-          const tx = clamp(s.x + side * 90, 20, W - 20);
-          g.tow = { x: tx, y: shoreY(tx) + 14 };
-          log('RESCUE', `Tower ${g.n} lifeguard reached swimmer #${s.id}. Towing them out sideways, away from the rip.`, 'ok');
-        } else { g.x += dx / d * v; g.y += dy / d * v; }
-      } else if (g.state === 'tow') {
-        const dx = g.tow.x - g.x, dy = g.tow.y - g.y, d = Math.hypot(dx, dy), v = 1.15 * k;
-        if (d < 4) {
-          const s = g.target;
-          s.state = 'safe'; s.safeUntil = now + 6000; s.rescuer = null; s.y = g.y + 8;
-          rescues++;
-          log('RESCUE', `Swimmer #${s.id} is safe on the sand, ${Math.round((now - s.t0) / 1000)} s after detection.`, 'ok');
-          g.state = 'return'; g.target = null;
-          $('wrist').classList.remove('buzz');
-          $('wText').textContent = 'Rescue complete. Back on watch.';
-        } else { g.x += dx / d * v; g.y += dy / d * v; }
-      } else if (g.state === 'return') {
-        const dx = g.hx - g.x, dy = g.hy - g.y, d = Math.hypot(dx, dy), v = 1.8 * k;
-        if (d < 3) { g.state = 'idle'; g.x = g.hx; g.y = g.hy; } else { g.x += dx / d * v; g.y += dy / d * v; }
-      }
-    }
-
-    // scheduled steps
-    for (const q of queue.filter(q => q.at <= now)) q.fn();
-    queue = queue.filter(q => q.at > now);
-
-    // auto demo: someone wanders into calm-looking water
-    if (now > autoNext) {
-      autoNext = now + 22000 + Math.random() * 10000;
-      if (ripOn && !swimmers.some(s => s.state === 'drift' || s.state === 'carried')) lure();
-    }
-  }
-
-  function lure() {
-    const cands = swimmers.filter(s => s.state === 'swim');
-    if (!cands.length || !ripOn) {
-      log('SYSTEM', ripOn ? 'No free swimmer right now.' : 'No rip is running in these conditions. Raise the swell or lower the tide.', 'info');
-      return;
-    }
-    cands.sort((a, b) => Math.abs(a.x - ripX) - Math.abs(b.x - ripX));
-    const s = cands[0];
-    s.tx = ripX + (Math.random() - 0.5) * 10; s.ty = shoreY(ripX) - 30; s.lure = true;
-  }
-
-  // ---------- draw ----------
-  function draw() {
-    const g = ctx.createLinearGradient(0, 0, 0, 480);
-    g.addColorStop(0, '#061820'); g.addColorStop(1, '#0F3E4C');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-    // rip tint
-    if (ripOn) {
-      ctx.save();
-      ctx.fillStyle = `rgba(3,12,16,${0.55 * S})`;
-      ctx.beginPath();
-      const sy = shoreY(ripX);
-      ctx.moveTo(ripX - hw(sy), sy);
-      for (let y = sy; y >= 230; y -= 10) ctx.lineTo(ripX - hw(y), y);
-      ctx.ellipse(ripX, 200, headR(), headR() / 1.3, 0, Math.PI * 0.75, Math.PI * 2.25);
-      for (let y = 230; y <= sy; y += 10) ctx.lineTo(ripX + hw(y), y);
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
-    }
-
-    // particles
-    ctx.fillStyle = 'rgba(234,246,242,0.42)';
-    for (const p of particles) ctx.fillRect(p.x, p.y, 1.7, 1.7);
-
-    // waves
-    ctx.lineCap = 'round';
-    for (const c of crests) {
-      const t = clamp((c.y - 110) / 360, 0, 1);
-      ctx.strokeStyle = `rgba(234,246,242,${0.12 + 0.7 * t * t})`;
-      ctx.lineWidth = 1 + 4 * t * t;
-      ctx.beginPath();
-      let pen = false;
-      for (let x = 0; x <= W; x += 8) {
-        const y = c.y + Math.sin(x / 60 + c.ph) * 4 * (1 - t);
-        const gap = ripOn && c.y > 250 && Math.abs(x - ripX) < hw(c.y) + 14;
-        if (y > shoreY(x) - 2 || gap) { pen = false; continue; }
-        if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-
-    // sand
-    ctx.fillStyle = '#C9A66B';
-    ctx.beginPath(); ctx.moveTo(0, H);
-    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, shoreY(x));
-    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(234,246,242,0.75)'; ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (let x = 0; x <= W; x += 8) { const y = shoreY(x) + Math.sin(x / 20 + now / 400) * 1.5; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-    ctx.stroke();
-
-    // towers
-    ctx.font = '700 11px "JetBrains Mono", monospace';
-    for (const gd of guards) {
-      ctx.fillStyle = '#8A6A3A'; ctx.fillRect(gd.hx - 13, 556, 26, 18);
-      ctx.fillStyle = '#FF4D5E'; ctx.fillRect(gd.hx - 15, 552, 30, 6);
-      ctx.fillStyle = '#06141B'; ctx.fillText('T' + gd.n, gd.hx - 8, 570);
-    }
-    // poles
-    for (let i = 0; i < 5; i++) {
-      const x = (i + 0.5) * ZW + 30, y = shoreY(x) + 46;
-      const alarm = poleAlarm[i] > now;
-      const L = alarm ? 'bad' : level(zoneRisk[i]);
-      const on = !alarm || Math.floor(now / 250) % 2 === 0;
-      ctx.strokeStyle = '#3B3326'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.lineTo(x, y); ctx.stroke();
-      ctx.save();
-      ctx.shadowColor = col[L]; ctx.shadowBlur = on ? 18 : 0;
-      ctx.fillStyle = on ? col[L] : '#5a2a30';
-      ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#06141B'; ctx.fillText(ZN[i], x + 10, y + 26);
-    }
-
-    // swimmers
-    for (const s of swimmers) {
-      if (s.state === 'drift') {
-        ctx.strokeStyle = 'rgba(234,246,242,0.6)'; ctx.lineWidth = 1.5;
-        const r = 8 + (s.phase * 3 % 8);
-        ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.strokeStyle = '#F2C9A0'; ctx.lineWidth = 2;
-      const a = Math.sin(s.phase) * 4;
-      if (s.state !== 'safe') { ctx.beginPath(); ctx.moveTo(s.x - 8, s.y + a); ctx.lineTo(s.x, s.y + 2); ctx.lineTo(s.x + 8, s.y - a); ctx.stroke(); }
-      ctx.fillStyle = '#F2C9A0';
-      ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2); ctx.fill();
-    }
-    // lifeguards
-    for (const gd of guards) {
-      ctx.fillStyle = '#FF4D5E'; ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(gd.x, gd.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      if (gd.state !== 'idle') { ctx.fillStyle = '#FBBF24'; ctx.fillText('LG' + gd.n, gd.x + 9, gd.y - 8); }
-    }
-
-    // AI overlay
-    if (aiView) {
-      if (vectors) {
-        for (let y = 128; y < 470; y += 30) for (let x = 15; x < W; x += 30) {
-          if (y > shoreY(x) - 6) continue;
-          const [vx, vy] = flow(x, y);
-          const m = Math.hypot(vx, vy);
-          if (m < 0.08) continue;
-          const L = Math.min(m * 9, 18), ux = vx / m, uy = vy / m;
-          ctx.strokeStyle = vy < -0.9 ? 'rgba(255,107,53,0.9)' : 'rgba(63,240,210,0.35)';
-          ctx.lineWidth = vy < -0.9 ? 2 : 1.2;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + ux * L, y + uy * L);
-          ctx.lineTo(x + ux * L - (ux * 4 - uy * 3), y + uy * L - (uy * 4 + ux * 3));
-          ctx.stroke();
-        }
-      }
-      if (det) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(255,107,53,0.07)'; ctx.fillRect(det.x, det.y, det.w, det.h);
-        ctx.strokeStyle = 'rgba(255,107,53,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
-        ctx.strokeRect(det.x, det.y, det.w, det.h); ctx.setLineDash([]);
-        ctx.strokeStyle = '#FF6B35'; ctx.lineWidth = 4;
-        const c = 22, { x, y, w, h } = det;
-        ctx.beginPath();
-        ctx.moveTo(x, y + c); ctx.lineTo(x, y); ctx.lineTo(x + c, y);
-        ctx.moveTo(x + w - c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + c);
-        ctx.moveTo(x, y + h - c); ctx.lineTo(x, y + h); ctx.lineTo(x + c, y + h);
-        ctx.moveTo(x + w - c, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - c);
-        ctx.stroke();
-        ctx.fillStyle = '#FF6B35'; ctx.fillRect(x, y - 22, 186, 20);
-        ctx.fillStyle = '#06141B'; ctx.font = '700 12px "JetBrains Mono", monospace';
-        ctx.fillText(`RIP CURRENT ${Math.round(det.conf * 100)}%`, x + 8, y - 8);
-        ctx.restore();
-      }
-      ctx.font = '700 11px "JetBrains Mono", monospace';
-      for (const s of swimmers) {
-        if (s.state === 'safe' || s.state === 'carried') continue;
-        const bad = s.state === 'drift';
-        ctx.strokeStyle = bad ? '#FF4D5E' : '#3FF0D2'; ctx.lineWidth = bad ? 2.5 : 1.5;
-        ctx.strokeRect(s.x - 13, s.y - 13, 26, 26);
-        ctx.fillStyle = bad ? '#FF4D5E' : '#3FF0D2';
-        ctx.fillText(bad ? `#${s.id} IN RIP` : `#${s.id}`, s.x - 13, s.y - 17);
-      }
-    }
-
-    // HUD
-    ctx.fillStyle = 'rgba(6,20,27,0.72)'; ctx.fillRect(0, 0, W, 30);
-    ctx.font = '700 12px "JetBrains Mono", monospace';
-    ctx.fillStyle = aiView ? '#3FF0D2' : '#EAF6F2';
-    ctx.fillText(aiView ? 'AI VIEW · YOLO TRACKING + OPTICAL FLOW' : 'HUMAN VIEW · CAN YOU SPOT THE RIP?', 12, 20);
-    ctx.fillStyle = '#FF6B35';
-    const txt = `CAM 04 · SIMULATED · ${clockStr()}`;
-    ctx.fillText(txt, W - 12 - ctx.measureText(txt).width, 20);
-    if (paused) {
-      ctx.fillStyle = 'rgba(6,20,27,0.6)'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#EAF6F2'; ctx.font = '800 40px Syne, Arial, sans-serif';
-      ctx.fillText('PAUSED', W / 2 - 80, H / 2);
-    }
-  }
-
-  // ---------- loop ----------
-  function tick(t) {
-    const dt = Math.min(120, Math.max(0, t - last)); last = t;
-    if (!paused) {
-      now += dt;
-      // sub-step so a slow frame never lets anyone skip across the rip
-      const n = Math.ceil(dt / 20);
-      for (let i = 0; i < n; i++) step(dt / n / 16.67);
-      frame++;
-      if (frame % 12 === 0) { detect(); updateZones(); updateStats(); }
-      if (frame % 60 === 0) renderBubble();
-    }
-    draw();
-  }
-  function loop(t) { tick(t); requestAnimationFrame(loop); }
-  // fallback for viewers that throttle animation frames
-  setInterval(() => { const t = performance.now(); if (t - last > 150) tick(t); }, 100);
-  function updateStats() {
-    $('sTracked').textContent = nextId - 1;
-    $('sAlerts').textContent = alertsSent;
-    $('sRescues').textContent = rescues;
-    $('sResp').textContent = respTimes.length ? (respTimes.reduce((a, b) => a + b, 0) / respTimes.length).toFixed(1) + ' s' : '–';
-    $('clock').textContent = `CAM 04 · CALANGUTE · ${clockStr()} IST`;
-  }
-
-  // ---------- controls ----------
-  function syncInputs() {
-    $('iSwell').value = cond.swell; $('iTide').value = Math.round(cond.tide * 100); $('iWind').value = cond.wind;
-    $('oSwell').textContent = cond.swell.toFixed(1) + ' m';
-    $('oTide').textContent = cond.tide < 0.34 ? 'Low' : cond.tide < 0.67 ? 'Mid' : 'High';
-    $('oWind').textContent = Math.round(cond.wind) + ' km/h';
-    $('wOn').setAttribute('aria-pressed', cond.onshore); $('wOff').setAttribute('aria-pressed', !cond.onshore);
-    const was = ripOn;
-    computeS();
-    if (was !== ripOn) log('CONDITIONS', ripOn ? 'Conditions now strong enough to form a rip.' : 'Calm sea. The rip has faded.', ripOn ? 'warn' : 'ok');
-  }
-  $('iSwell').addEventListener('input', e => { cond.swell = +e.target.value; $('condSrc').textContent = 'manual'; syncInputs(); });
-  $('iTide').addEventListener('input', e => { cond.tide = e.target.value / 100; $('condSrc').textContent = 'manual'; syncInputs(); });
-  $('iWind').addEventListener('input', e => { cond.wind = +e.target.value; $('condSrc').textContent = 'manual'; syncInputs(); });
-  $('wOn').addEventListener('click', () => { cond.onshore = true; syncInputs(); });
-  $('wOff').addEventListener('click', () => { cond.onshore = false; syncInputs(); });
-
-  function setView(ai) {
-    aiView = ai;
-    $('vAI').setAttribute('aria-pressed', ai); $('vHuman').setAttribute('aria-pressed', !ai);
-    $('viewHint').textContent = ai
-      ? 'AI view: orange box = rip current found by optical flow. Cyan boxes = tracked swimmers. Switch to Human view to see what a lifeguard sees.'
-      : 'Human view: no overlay. The rip is the darker, calmer-looking gap where the waves don’t break. Hard to spot, right?';
-  }
-  $('vAI').addEventListener('click', () => setView(true));
-  $('vHuman').addEventListener('click', () => setView(false));
-  $('bVec').addEventListener('click', e => { vectors = !vectors; e.target.textContent = 'Flow vectors: ' + (vectors ? 'on' : 'off'); e.target.setAttribute('aria-pressed', vectors); });
-  $('bSend').addEventListener('click', () => { lure(); autoNext = now + 25000; });
-  $('bAdd').addEventListener('click', () => { if (swimmers.length < 12) { addSwimmer(); log('VISION', `New swimmer #${nextId - 1} entered the water.`, 'info'); } });
-  $('bShift').addEventListener('click', () => {
-    let nx; do { nx = 110 + Math.random() * (W - 220); } while (Math.abs(nx - ripX) < 180);
-    ripX = nx;
-    for (const s of swimmers) if (s.state === 'swim') {
-      const side = Math.sign(s.x - ripX) || 1;
-      if (Math.abs(s.x - ripX) < 90) s.x = clamp(ripX + side * 95, 20, W - 20);
-      const t = waterTarget(true, Math.sign(s.x - ripX) || 1); s.tx = t[0]; s.ty = t[1]; s.lure = false;
-    }
-    log('CONDITIONS', 'Sandbar shifted. The rip moved along the beach.', 'warn');
-  });
-  $('bPause').addEventListener('click', e => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; });
-  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => {
-    lang = b.dataset.lang;
-    document.querySelectorAll('.langs button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    renderBubble();
-  }));
-
-  $('bLive').addEventListener('click', async () => {
-    const note = $('liveNote');
-    note.textContent = 'Loading live conditions for Calangute…';
-    try {
-      const [m, w] = await Promise.all([
-        fetch('https://marine-api.open-meteo.com/v1/marine?latitude=15.54&longitude=73.75&current=wave_height,sea_level_height_msl&timezone=Asia%2FKolkata').then(r => r.json()),
-        fetch('https://api.open-meteo.com/v1/forecast?latitude=15.54&longitude=73.76&current=wind_speed_10m,wind_direction_10m&timezone=Asia%2FKolkata').then(r => r.json())
-      ]);
-      const wh = m.current.wave_height, sl = m.current.sea_level_height_msl;
-      cond.swell = clamp(Math.round(wh * 10) / 10, 0, 3);
-      if (typeof sl === 'number') cond.tide = clamp((sl + 1) / 2, 0, 1);
-      cond.wind = clamp(w.current.wind_speed_10m, 0, 45);
-      const dir = w.current.wind_direction_10m;
-      cond.onshore = dir >= 180 && dir <= 360;
-      $('condSrc').textContent = 'live · Open-Meteo';
-      syncInputs();
-      note.textContent = `Live: waves ${wh} m, wind ${Math.round(w.current.wind_speed_10m)} km/h from ${Math.round(dir)}°.`;
-      log('CONDITIONS', `Live data loaded: waves ${wh} m, wind ${Math.round(w.current.wind_speed_10m)} km/h.`, 'info');
-    } catch (err) {
-      note.textContent = 'Live data could not load here (this page blocks outside requests). The sliders still work.';
-    }
-  });
-
-  // ---------- start ----------
-  for (let i = 0; i < 650; i++) particles.push(spawnParticle());
-  for (let y = 110; y < 470; y += 70) crests.push({ y, ph: Math.random() * 6 });
-  initGuards();
-  for (let i = 0; i < 6; i++) addSwimmer();
-  syncInputs();
-  log('SYSTEM', 'Edge box online: 1 camera, 3 lifeguard towers, 5 warning poles.', 'info');
-  detect(); updateZones(); updateStats();
-  // warm-up so the first frame already shows a flowing rip
-  for (let i = 0; i < 240; i++) step(1);
-  autoNext = 4000;
-  requestAnimationFrame(loop);
-})();
-</script>
+<script src="vision.js"></script><script src="sim.js"></script><script src="alerts.js"></script><script src="qr.js"></script><script src="app.js"></script>
 </body>
 </html>
