@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RIPTIDE phone</title>
+<style>
+:root{--abyss:#06141B;--deep:#0B2230;--line:#1E4250;--foam:#EAF6F2;--mist:#A9C7C9;--glow:#3FF0D2;--sun:#FF6B35;--bad:#FF4D5E;--ok:#4ADE80;--warn:#FBBF24;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--abyss);color:var(--foam);font:17px/1.5 Inter,system-ui,'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));gap:16px}
+h1{font:800 26px Syne,'Arial Black',Arial,sans-serif;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center}.net{font-size:13px;color:var(--mist)}
+button{font:600 15px inherit;font-family:inherit;color:var(--foam);background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}button[aria-pressed=true]{background:var(--glow);color:var(--abyss)}
+#join{display:flex;flex-direction:column;gap:12px;margin:auto 0}#join button{text-align:left;padding:18px}#join b{display:block;font-size:19px}#join span{color:var(--mist);font-weight:400}
+main{flex:1;display:none;flex-direction:column;gap:14px;min-height:0}.on main{display:flex}.on #join{display:none}
+#box{flex:1;border-radius:24px;background:var(--deep);border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:21px;overflow:auto}
+#box h2{font:800 34px/1.1 Syne,'Arial Black',Arial,sans-serif;margin:0}#box p{margin:0}
+#box.alarm{background:#4A0F18;border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.pole #box{align-items:center;text-align:center;background:var(--ok);color:var(--abyss)}.pole #box.watch{background:var(--warn)}
+.pole #box.alarm{background:var(--bad);animation:f 1s steps(2) infinite}@keyframes f{50%{background:#6b1420;color:#fff}}
+@media(prefers-reduced-motion:reduce){.pole #box.alarm{animation:none}}
+.demo{font-size:12px;color:var(--mist);margin:0}
+</style></head><body>
+<div class="top"><h1>RIPTIDE</h1><span class="net" id="net">Not connected</span></div>
+<div id="join"><p>What should this phone be?</p>
+<button data-r="tourist"><b>A tourist’s phone</b><span>Gets the warning in your language</span></button>
+<button data-r="lifeguard"><b>The lifeguard’s wristband</b><span>Buzzes with who and where</span></button>
+<button data-r="pole"><b>The warning pole</b><span>Full-screen lamp and siren. Stand it on the table.</span></button></div>
+<main><div id="box" role="status" aria-live="assertive"></div><div class="row" id="langs"></div><div class="row"><button id="say">Read aloud</button><button id="leave">Change role</button></div></main>
+<p class="demo">Demo of a simulated beach. Not a real safety service.</p>
+<script src="alerts.js"></script>
+<script>
+const $=i=>document.getElementById(i),A=ALERTS;let role=null,msg={type:'clear'},es=null,ac=null;
+let lang=(()=>{const l=(navigator.language||'en').slice(0,2);return A.langs.includes(l)?l:navigator.language?.startsWith('kok')?'kok':'en'})();
+A.langs.forEach(l=>{const b=document.createElement('button');b.textContent=A.label(l);b.dataset.l=l;b.onclick=()=>{lang=l;render()};$('langs').append(b)});
+function siren(n){if(!ac)return;const t=ac.currentTime;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(700,t+i*.6);o.frequency.linearRampToValueAtTime(1150,t+i*.6+.3);o.frequency.linearRampToValueAtTime(700,t+i*.6+.6);g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(t+i*.6);o.stop(t+i*.6+.6)}}
+function put(h,p){const b=$('box');b.replaceChildren();if(h){const e=document.createElement('h2');e.textContent=h;b.append(e)}if(p){const e=document.createElement('p');e.textContent=p;b.append(e)}}
+function render(){
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  $('langs').style.display=$('say').style.display=role==='tourist'?'':'none';
+  document.body.className=role?'on '+role:'';const hot=msg.type==='early'||msg.type==='danger';
+  $('box').className=hot?'alarm':'';$('box').lang=role==='tourist'?lang:'en';
+  if(role==='tourist')put(null,hot?A.warn(lang,msg.beach,msg.zone):A.clear(lang));
+  if(role==='lifeguard')put(msg.type==='danger'?`GO: Zone ${msg.zone}`:msg.type==='early'?`Watch Zone ${msg.zone}`:'On watch',
+    msg.type==='danger'?`Swimmer #${msg.swimmer} is in the rip.`+(msg.tower?` Tower ${msg.tower}, ${msg.metres} m.`:' All lifeguards are busy: call for backup.'):msg.type==='early'?`Swimmer #${msg.swimmer} is heading into the rip.`:'No alerts.');
+  if(role==='pole')put(hot?'DANGER':'NO ALERT',hot?`Rip current. Zone ${msg.zone}. Stay out.`:'Swim between the flags');
+}
+function got(m){const was=msg.type;msg=m;render();if((m.type==='early'||m.type==='danger')&&was!==m.type){navigator.vibrate&&navigator.vibrate(m.type==='danger'?[400,150,400,150,800]:[250,120,250]);siren(role==='pole'?5:1)}}
+const bc='BroadcastChannel'in window?new BroadcastChannel('riptide'):null;if(bc)bc.onmessage=e=>{if(role&&!(es&&es.readyState===1))got(e.data)};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{role=b.dataset.r;ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();render();
+  es=new EventSource('/api/events?role='+role);es.onopen=()=>$('net').textContent='Connected';es.onerror=()=>$('net').textContent=es.readyState===2?'Same-browser mode':'Reconnecting…';let first=true;es.onmessage=e=>{const m=JSON.parse(e.data);if(first){first=false;msg=m;render()}else got(m)}});
+$('leave').onclick=()=>{es&&es.close();es=null;role=null;$('net').textContent='Not connected';render()};
+$('say').onclick=()=>{const u=new SpeechSynthesisUtterance($('box').textContent.replace('⚠',''));u.lang=A.voice(lang);speechSynthesis.cancel();speechSynthesis.speak(u)};
+</script></body></html>
